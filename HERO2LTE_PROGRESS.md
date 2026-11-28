@@ -462,5 +462,9 @@ until the user gives separate confirmation.
   upstream numbering gaps. Committed as `4eab7fa`, then refined as `83cf054`
   to use the fresh battery thermistor reading with a named 60 C limit and to
   log the charger's bypass/boost byte and battery temperature. The first CI
-  run `46196193887` was cancelled by the push; the rebuilt run is
-  `46196258404`. No device write has been done yet.
+  run `46196193887` was cancelled by the push. CI run `46196258404` succeeded
+  but its log showed `0346` was skipped because the diff paths had an extra
+  `xnu/` prefix (`xnu/bsd/dev/herolte_battery.c: No such file or directory`);
+  its kernel is therefore unchanged. The patch was regenerated with CI-relative
+  paths (`a/bsd/dev/...`, `a/iokit/...`) and dry-applies from the `xnu/` build
+  root. No device write has been done yet.

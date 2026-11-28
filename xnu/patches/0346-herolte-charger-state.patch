@@ -1,5 +1,5 @@
---- a/xnu/bsd/dev/herolte_battery.c
-+++ b/xnu/bsd/dev/herolte_battery.c
+--- a/bsd/dev/herolte_battery.c
++++ b/bsd/dev/herolte_battery.c
 @@ -27,6 +27,7 @@
  extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
  int herolte_fg_init(void);
@@ -131,8 +131,8 @@
  int
  herolte_fg_init(void)
  {
---- a/xnu/iokit/Kernel/arm/SweetBattery.cpp
-+++ b/xnu/iokit/Kernel/arm/SweetBattery.cpp
+--- a/iokit/Kernel/arm/SweetBattery.cpp
++++ b/iokit/Kernel/arm/SweetBattery.cpp
 @@ -17,6 +17,7 @@
  extern "C" int herolte_fg_init(void);
  extern "C" int herolte_fg_read(unsigned *percent, unsigned *mv, int *ma,
