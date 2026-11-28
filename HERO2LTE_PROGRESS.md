@@ -332,5 +332,11 @@ until the user gives separate confirmation.
     `c8e7d87d83732120694d0d57d6e59439c6d8d7aef04d7688102e55cdce77addf`;
     adds `sweetfb_nosync=1` (588 characters) so the copy no longer waits on
     DECON's line counter.
-  BOOT currently still contains `xnu-boot-cpu.img`; neither new candidate has
-  been written.
+  BOOT initially still contained `xnu-boot-cpu.img`.
+- The user chose the single-threaded copy candidate and the handset was in
+  TWRP. `xnu-boot-copy1.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `82c9774a8095fffa1c6bad074e50fa49c8742e869be40c9a253582ed0b43d020`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  The DECON-sync candidate remains unflashed. No reboot/runtime test has been
+  done after this flash yet.
