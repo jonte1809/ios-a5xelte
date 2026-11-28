@@ -98,15 +98,19 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
     check still accepts `0x89000000..0x890e404d` because it is below
     `RAM_BASE`.
   - `16K PAGES: NO` confirmed; countdown line `TWRP EN 24 S` observed.
+- BOOT restored from gitignored `boot-stock.img` after the user approved the
+  write. SHA-256 readback matched
+  `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`.
+  The handset stays in TWRP; no EFS/USERDATA/RECOVERY partition was written.
 
 ### Remaining next steps
 
 1. Done: wrote `probe-boot.img` to BOOT only, with hash verification, after
-   explicit confirmation. Kept `boot-stock.img` for restoration.
+   explicit confirmation.
 2. Done: transcribed all probe values above; no hex digits were guessed from
    OCR.
-3. Countdown return to TWRP is confirmed. Restore `boot-stock.img` only after
-   explicit confirmation, before any kernel/payload trial.
+3. Done: countdown returned to TWRP, then `boot-stock.img` was restored to BOOT
+   with hash verification.
 4. Keep using the ADT's 26 MHz `timebase-frequency`; `CNTFRQ = 0` matches the
    flat S7 probe, so do not treat it as an Edge regression.
 5. Build the kernel and ADT only after the probe. A real D22AP `/product`
