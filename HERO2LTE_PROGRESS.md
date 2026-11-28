@@ -369,3 +369,21 @@ until the user gives separate confirmation.
   present, parallel copy, DECON sync) has left the artifacts unchanged, which
   points to something common to all of them: the panel/scanout hardware state,
   framebuffer geometry/stride, or the composited surface data itself.
+- A fresh log was pulled from that boot into gitignored
+  `artifacts/ios-root/boot-nosync.txt` (flush #24, 452,314 bytes). It confirms
+  the boot line contained `sweetfb_nosync=1` and no `a5fb_noconsole`, but copy
+  metrics are essentially unchanged from the first session (avg copy ~1.6 ms,
+  `overwritten=0` in most windows, ~10 fps idle windows, VGR0 entered twice,
+  no panic). The user asked to leave the on-screen console as it is; it still
+  only showed the early `XNU MMU START` line, likely because GUI copies
+  overwrite console text each frame.
+- Two more **unflashed** candidates were built from the original 600-character
+  cmdline:
+  - `xnu-boot-lowclk.img`, SHA-256
+    `0b237e08f9a017fecf9c836e85f369f9198d171992478cd429a37aef25db0d60`;
+    `herogpu_mhz=338 herocpu_mhz=1976` instead of 650/2288, testing whether
+    the overclocked GPU/CPU causes the corruption and GPU faults.
+  - `xnu-boot-hz30.img`, SHA-256
+    `17d6bd49b1b975e7dba8fd4ea9d48a88120a51211f2674b29f819e1ba27d65d0`;
+    `a5fb_hz=30` instead of 60, testing whether the copy cadence matters.
+  BOOT still contains `xnu-boot-nosync-console.img`.
