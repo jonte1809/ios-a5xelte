@@ -309,6 +309,10 @@ until the user gives separate confirmation.
   The CPU-only candidate remains unflashed.
 - User follow-up: the single-buffer candidate was tested and shows **the same
   artifacting**. The two-buffer flip path is therefore not the cause. The
-  handset is currently not visible to `adb` (presumably running iOS). The next
-  isolation step is `xnu-boot-cpu.img` (`sweetfb_gpu=0`), but it has not been
-  flashed and no further device write will be made without approval.
+  handset was temporarily not visible to `adb` (running iOS).
+- The user approved the CPU-only test and returned the handset to TWRP.
+  `xnu-boot-cpu.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `781fd48ea2d675d8c1e3532f8f5a505e805a0358459380f6481e3bc3188ef13b`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime test has been done after this flash yet.
