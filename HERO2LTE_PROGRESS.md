@@ -488,4 +488,9 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `0b39f62c19054223bd9a70f857b7cad213b5b51f3cd6cc745f32d9ae4caabcec`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime test has been done after this flash yet.
+  User follow-up after reboot: charging/cable state **works**, but detection
+  takes a long time. This matches the unchanged 30-second `SweetBattery`
+  timer: the charger registers are read on that cadence. Patch `0346` was
+  extended to use a 5-second poll on HEROLTE (the SWEET branch keeps 30 s),
+  so plug/unplug and the watchdog clear are refreshed 6x faster. Kernel
+  rebuild pending; the currently flashed image still uses 30 s.

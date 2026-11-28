@@ -133,15 +133,23 @@
  {
 --- a/iokit/Kernel/arm/SweetBattery.cpp
 +++ b/iokit/Kernel/arm/SweetBattery.cpp
-@@ -17,6 +17,7 @@
+@@ -17,12 +17,15 @@
  extern "C" int herolte_fg_init(void);
  extern "C" int herolte_fg_read(unsigned *percent, unsigned *mv, int *ma,
      unsigned *rem_mah, unsigned *full_mah);
 +extern "C" int herolte_chg_poll(bool *external, bool *charging, bool *full);
  #define BATTERY_DESIGN_MAH 3600u        /* SM-G935F EB-BG935ABE (hero2lte branch) */
++#define BATTERY_POLL_MS 5000u           /* charger plug/unplug should not take 30 s */
  #else
  /* bsd/dev/sweet_spmi.c */
-@@ -230,14 +231,18 @@
+ extern "C" int sweet_spmi_init(void);
+ extern "C" int sweet_spmi_read(unsigned sid, unsigned addr, uint8_t *out);
+ #define BATTERY_DESIGN_MAH 5020u
++#define BATTERY_POLL_MS 30000u
+ #endif
+ 
+ class SweetBattery : public IOPMPowerSource {
+@@ -230,14 +233,18 @@
  		publish(100, 4200, 0, true, true, false, true, false, false);
  		return;
  	}
@@ -165,3 +173,21 @@
  }
  #else
  void
+@@ -290,7 +297,7 @@
+ 	SweetBattery *self = OSDynamicCast(SweetBattery, owner);
+ 	if (self && self->fRunning) {
+ 		self->poll();
+-		sender->setTimeoutMS(30000);
++		sender->setTimeoutMS(BATTERY_POLL_MS);
+ 	}
+ }
+ 
+@@ -316,7 +323,7 @@
+ 		if (fLoop && fTimer && fLoop->addEventSource(fTimer) == kIOReturnSuccess) {
+ 			fTimerAdded = true;
+ 			fRunning = true;
+-			fTimer->setTimeoutMS(30000);
++			fTimer->setTimeoutMS(BATTERY_POLL_MS);
+ 		} else {
+ 			fReal = false;
+ 			poll();
