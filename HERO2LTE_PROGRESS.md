@@ -164,3 +164,13 @@ until the user gives separate confirmation.
 - These files are ready to be copied into `drop/` when the payload stage
   starts. The XNU build run `46162321999` is still pending; no root image,
   payload, USERDATA write or other device write has been made.
+
+## 2026-11-28 — private iOS root repo created
+
+- The user approved a private root build. Created
+  `https://github.com/jonte1809/ios-a5xelte-root`, added local remote `root`,
+  pushed commit `d77c20f` as `ios-root-build`, and set that as the default
+  branch. The workflow file exists on that branch.
+- `gh workflow run ios-root.yml` initially returned 404 because the new private
+  repository's workflow index was not ready. This branch push is intended to
+  trigger `ios-root.yml` via its `push.branches: [ios-root-build]` rule.
