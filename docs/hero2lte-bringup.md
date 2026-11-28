@@ -17,9 +17,10 @@ with its Cortex-A53/no-LSE check, and the private iOS root build succeeded.
 ADTs and payloads were built, the USERDATA root/drop package was written, and
 `xnu-boot-3g.img` was flashed to BOOT with hash verification. The first runtime
 boot reached usable iOS/SpringBoard according to the user, with significant
-GPU/screen artifacts still to diagnose. No panic log has been pulled. The
-pulled BOOT image is a Linux/Omarchy checkpoint, not Android stock; preserve
-it.
+GPU/screen artifacts still to diagnose. A boot log was pulled from TWRP: no
+panic, two-buffer flip path stayed active, VGR0 scaling exited after three
+entries, and there are occasional GPU present failures. The pulled BOOT image
+is a Linux/Omarchy checkpoint, not Android stock; preserve it.
 
 ## Delta from herolte
 

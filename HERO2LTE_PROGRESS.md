@@ -263,4 +263,43 @@ until the user gives separate confirmation.
 - Follow-up observations: artifacts appear everywhere, are mixed on idle/static
   screens and worsen with movement, and sleep/wake clears them temporarily.
   This points at the display/scanout pipeline rather than a single app's GPU
-  rendering. No logs or boot-argument change have been made yet.
+  rendering.
+
+## 2026-11-28 — boot log pulled from TWRP
+
+- The handset was back in TWRP; `tools/herolte-log-pull.py adb
+  artifacts/ios-root/boot.txt` succeeded (flush #279, 2,452,476 bytes kept).
+  The decoded log and its 4.1 MiB raw ring (`artifacts/ios-root/boot.bin`) are
+  gitignored. No panic is present; the log ends in a clean launchd shutdown
+  and `CPU halted`.
+- Two-buffer scanout initialized as expected: `HEROLTE FB2: two buffers,
+  0xe2a00000 and 0x91000000 ... on IDMA G1`. There is no `one buffer from now
+  on`, IDMA read error or `flip not taken` line; flips continued past 15,000.
+  The double-buffer fallback did **not** happen.
+- VGR0 hardware scaling entered only three times (`window 0 on VGR0 (1..3)`,
+  750x1334 scaled to 1440x2560) and each time left again on a CPU write or
+  display-off; after the third leave there were no further entries. The
+  persistent artifacts therefore are not explained by VGR0 scaling alone.
+- CPU-copy telemetry is mostly clean (`overwritten=0`, avg copy ~1.5 ms), but
+  many windows show only 50 frames in 5 s (~10 fps) with `vbl` near 200, and
+  some windows show `missed`/`overwritten` counts. There are occasional GPU
+  present failures (`js_status=0x8`, frames 12703/12711/14000), later GPU
+  faults (`gpu_fault=0xff0388@...`) and 162 repeated `MESA: error: export
+  failed` lines around small IOSurface pixel reads.
+- Interpretation: the boot is stable; the remaining problem is the
+  CPU/GPU/panel handoff (two buffers plus fallback copies), with intermittent
+  GPU job failures as a possible contributor. This is still a hypothesis.
+- Two **unflashed** diagnostic candidates were built from the same verified
+  kernel/ADT/boot checkpoint:
+  - `xnu-boot-cpu.img`, SHA-256
+    `781fd48ea2d675d8c1e3532f8f5a505e805a0358459380f6481e3bc3188ef13b`;
+    only `sweetfb_gpu=0` changed from the flagged image (600-character line).
+    It removes GPU present, VGR0 and buffer flips; CPU copies write the one
+    buffer the panel reads.
+  - `xnu-boot-fb2off.img`, SHA-256
+    `ac80573812f45dd667daa3dcea5cf0beff89cfd34e24be6f785eb5d3dcb03a6f`;
+    `herofb2=0` added and the optional `herocap=coreduetd:20` removed
+    (589-character line). GPU present stays on but draws into the single
+    panel buffer.
+  BOOT still contains `xnu-boot-3g.img`. Neither candidate will be written
+  without explicit approval.
