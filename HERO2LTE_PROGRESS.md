@@ -420,3 +420,9 @@ until the user gives separate confirmation.
   `herogpu_mhz` argument is removed (bootloader's 260 MHz GPU), CPU stays at
   1976 MHz, console enabled (567 characters). This isolates the last GPU
   clock step without changing the 60 Hz cadence. Not flashed yet.
+- Built `xnu-boot-alldefault-console.img`, SHA-256
+  `8b278358cdc52deaed727764beb2638a413cbcf332d0f7bfc02c01b854e1f549`: both
+  `herogpu_mhz` and `herocpu_mhz` removed (bootloader defaults: 260 MHz GPU,
+  936 MHz CPU), 60 Hz, console enabled (550 characters). This is the fallback
+  if removing only the GPU clock leaves the top-band artifacts. Not flashed
+  yet.
