@@ -315,4 +315,22 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `781fd48ea2d675d8c1e3532f8f5a505e805a0358459380f6481e3bc3188ef13b`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime test has been done after this flash yet.
+- User follow-up after reboot: the CPU-only candidate shows **the same
+  artifacting**. With both `herofb2=0` and `sweetfb_gpu=0` making no difference,
+  the two-buffer flip path and GPU present are ruled out. The remaining common
+  paths are the CPU copy itself (including its 3 parallel helper threads), the
+  DECON/panel timing, or the composited surface data. Sleep/wake temporarily
+  clearing the artifacts still favors a panel/copy-timing issue.
+- Two more **unflashed** candidates target the remaining common paths. Both
+  start from the 3 GiB cmdline with optional `glsb3=1` and
+  `herocap=coreduetd:20` removed (571 characters):
+  - `xnu-boot-copy1.img`, SHA-256
+    `82c9774a8095fffa1c6bad074e50fa49c8742e869be40c9a253582ed0b43d020`;
+    adds `sweetfb_copythreads=0` (593 characters) to disable the three parallel
+    copy helpers.
+  - `xnu-boot-nosync.img`, SHA-256
+    `c8e7d87d83732120694d0d57d6e59439c6d8d7aef04d7688102e55cdce77addf`;
+    adds `sweetfb_nosync=1` (588 characters) so the copy no longer waits on
+    DECON's line counter.
+  BOOT currently still contains `xnu-boot-cpu.img`; neither new candidate has
+  been written.
