@@ -13,6 +13,17 @@ is no Metal.
 the Wi-Fi firmware are not in this repository: you build the iOS root from
 Apple's IPSW in a private repository and take the firmware from your own phone.
 
+## S7 Edge (`hero2lte`) branch
+
+This checkout is the **S7 Edge SM-G935F** adaptation of the `herolte` port.
+It has its own loader (`shim/hero2lte/`), ADT generator
+(`tools/mkadt_hero2lte.py`), docs and a 3600 mAh battery constant. The XNU
+machine config stays `HEROLTE` because the Exynos 8890 drivers are keyed on
+`ARM64_BOARD_CONFIG_HEROLTE`; the Edge is identified in the device tree. Start
+with [docs/hero2lte-howto.md](docs/hero2lte-howto.md) and
+[HERO2LTE_PROGRESS.md](HERO2LTE_PROGRESS.md). No hardware test has been done
+yet on this branch.
+
 | Area | State |
 | --- | --- |
 | Boot | Samsung S-Boot loads our loader from BOOT (`shim/herolte/`), which starts XNU |
