@@ -151,3 +151,16 @@ until the user gives separate confirmation.
   and `mesa-ios` run `46162323961`. The push also started `xnu` run
   `46162292977`; concurrency on the ref may cancel that duplicate.
 - Awaiting artifacts. No kernel/root/payload result yet and no device write.
+
+## 2026-11-28 — mesa-ios artifact downloaded
+
+- Run `46162323961` completed successfully in 8m29s. Downloaded the `mesa-ios`
+  artifact (7,046,196 B compressed) into gitignored `artifacts/mesa-ios/`.
+- The extracted tree has 22 payload files (28,885,900 B including
+  `SHA256SUMS`): Panfrost/OSMesa, EAGL/GL/Metal helpers, `hero-run`,
+  `HakiosAudio`, and the test apps. Its `SHA256SUMS` uses `out/`-prefixed paths;
+  a local `out -> .` symlink was created inside the gitignored artifact
+  directory so `sha256sum -c SHA256SUMS` verifies cleanly.
+- These files are ready to be copied into `drop/` when the payload stage
+  starts. The XNU build run `46162321999` is still pending; no root image,
+  payload, USERDATA write or other device write has been made.

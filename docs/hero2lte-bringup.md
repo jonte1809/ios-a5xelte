@@ -9,9 +9,11 @@ capacity, and values that must be confirmed on the real G935F.
 TWRP inventory and inspection of the current BOOT DTB are recorded in
 `HERO2LTE_PROGRESS.md`; they confirm the 8890 SoC, 4 GiB RAM, GIC/UFS/DECON
 addresses, framebuffer base, partition links and touch/power GPIO from the
-table below. The stage-0 probe has been packed but not flashed, so the actual
-S-Boot handoff, MIDR/MPIDR, panel text and initrd range on this handset remain
-unverified. The pulled BOOT image is a Linux/Omarchy checkpoint, not Android
+table below. The stage-0 probe was flashed to BOOT only, produced visible text
+and a countdown back to TWRP, and all S-Boot handoff values are recorded; BOOT
+was then restored from the pulled checkpoint with hash verification. The
+`mesa-ios` artifact is downloaded and SHA-verified; the XNU build is still
+running. The pulled BOOT image is a Linux/Omarchy checkpoint, not Android
 stock; preserve it.
 
 ## Delta from herolte
@@ -59,7 +61,8 @@ identifiers and expresses the device identity in the ADT (`compatible`,
 Local validation: the loader builds with `aarch64-linux-gnu-gcc`, the ADT
 generator compiles/parses with a donor, and the stage-0 probe has been flashed
 to BOOT only and photographed. All probe values are recorded in
-`HERO2LTE_PROGRESS.md`. No kernel build, no payload boot, no iOS runtime test.
+`HERO2LTE_PROGRESS.md`. The `mesa-ios` CI artifact was downloaded and
+SHA-verified. No payload boot and no iOS runtime test yet.
 
 ## Verification checklist before flashing XNU
 
@@ -68,10 +71,10 @@ to BOOT only and photographed. All probe values are recorded in
 2. Done for BOOT: pulled the current Linux checkpoint to gitignored
    `boot-stock.img`. An EFS/TWRP backup is still recommended; keep both off the
    phone and out of git.
-3. Packed `probe-boot.img`; flashing and photographing it still require explicit
-   confirmation. Confirm EL1, MMU off, FDT address, MIDR/MPIDR, initrd range,
-   visible probe text and automatic return to TWRP. If the Edge's framebuffer
-   differs, rebuild with `CFLAGS_EXTRA`.
+3. Done: packed and flashed `probe-boot.img` to BOOT only, photographed the
+   visible text, recorded EL1/MMU-off/FDT/MIDR/MPIDR/initrd values and confirmed
+   the automatic return to TWRP. BOOT was restored and hash-verified. No
+   framebuffer override was needed.
 4. Done from the current BOOT DTB: TIMA/ION/media carve-outs leave the chosen
    XNU window free. Re-check after the probe before changing `DRAM_BASE` or
    `BANK2_*` in `tools/mkadt_hero2lte.py` and the matching constants in
