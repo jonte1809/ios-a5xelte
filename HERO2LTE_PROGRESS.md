@@ -301,5 +301,10 @@ until the user gives separate confirmation.
     `herofb2=0` added and the optional `herocap=coreduetd:20` removed
     (589-character line). GPU present stays on but draws into the single
     panel buffer.
-  BOOT still contains `xnu-boot-3g.img`. Neither candidate will be written
-  without explicit approval.
+  BOOT initially still contained `xnu-boot-3g.img`.
+- The user chose the single-buffer candidate. `xnu-boot-fb2off.img` was written
+  only to `/dev/block/platform/155a0000.ufs/by-name/BOOT` from TWRP; readback
+  SHA-256 matched `ac80573812f45dd667daa3dcea5cf0beff89cfd34e24be6f785eb5d3dcb03a6f`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  The CPU-only candidate remains unflashed. No reboot/runtime test has been
+  done after this flash yet.
