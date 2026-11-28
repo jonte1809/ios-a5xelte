@@ -363,4 +363,9 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `d3afb3f4ee631d86ee5d4a62545ea3f9a28abb0477d25e07f124318b8561c9aa`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime test has been done after this flash yet.
+- User follow-up: artifacts are **still present** with `sweetfb_nosync=1` and
+  the on-screen console enabled. DECON's line-counter blanking wait is not the
+  cause either. Every isolated boot-path change so far (double buffer, GPU
+  present, parallel copy, DECON sync) has left the artifacts unchanged, which
+  points to something common to all of them: the panel/scanout hardware state,
+  framebuffer geometry/stride, or the composited surface data itself.
