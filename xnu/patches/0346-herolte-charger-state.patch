@@ -148,20 +148,20 @@
 -	/* No charger driver: the gauge's charge current marks a cable. */
 -	bool charging = ma > 20;
 +	/* MAX77854 charger state: cable, charging and full are not the gauge's current sign. */
-+	bool charging = ma > 20, external = charging, full = false;
-+	if (herolte_chg_poll(&external, &charging, &full) != 0) {
++	bool charging = ma > 20, external = charging, chg_full = false;
++	if (herolte_chg_poll(&external, &charging, &chg_full) != 0) {
 +		external = charging = ma > 20;
-+		full = false;
++		chg_full = false;
 +	}
  	static unsigned logged;
  	if (logged++ % 10 == 0) {
 -		IOLog("SWEET BATTERY: %u%% %umV %dmA rem=%umAh full=%umAh\n",
 -		    percent, mv, ma, rem, full);
-+		IOLog("SWEET BATTERY: %u%% %umV %dmA rem=%umAh full=%umAh | ext=%d chg=%d full=%d\n",
-+		    percent, mv, ma, rem, full, external ? 1 : 0, charging ? 1 : 0, full ? 1 : 0);
++		IOLog("SWEET BATTERY: %u%% %umV %dmA rem=%umAh full=%umAh | ext=%d chg=%d chgfull=%d\n",
++		    percent, mv, ma, rem, full, external ? 1 : 0, charging ? 1 : 0, chg_full ? 1 : 0);
  	}
 -	publish(percent, mv, ma, charging, charging, charging, false, true, true);
-+	publish(full ? 100 : percent, mv, ma, external, external, charging, full, true, true);
++	publish(chg_full ? 100 : percent, mv, ma, external, external, charging, chg_full, true, true);
  }
  #else
  void

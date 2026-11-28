@@ -467,4 +467,8 @@ until the user gives separate confirmation.
   `xnu/` prefix (`xnu/bsd/dev/herolte_battery.c: No such file or directory`);
   its kernel is therefore unchanged. The patch was regenerated with CI-relative
   paths (`a/bsd/dev/...`, `a/iokit/...`) and dry-applies from the `xnu/` build
-  root. No device write has been done yet.
+  root. CI run `46197402091` applied it but the build failed in
+  `SweetBattery.cpp`: the new `bool full` collided with the gauge's existing
+  `unsigned full`, so the `herolte_chg_poll()` call had no matching overload.
+  The charger state is now named `chg_full`; the gauge's `full` remains only
+  for the mAh log. No device write has been done yet.
