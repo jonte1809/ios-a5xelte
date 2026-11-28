@@ -98,11 +98,11 @@ Build the payload (boot line must stay under 608 characters):
 CMDLINE="heroaudio=3 heroquantum=500 debug=0xc keepsyms=1 -noprogress rd=ufsroot0 \
 ufsroot=USERDATA ufsrw=1 rootrw=1 cs_enforcement_disable=1 unentitled_ios_sim_launch=1 \
 ignition_level=1 launchd_unsecure_cache=1 wdt=-1 -wdt_no_pmu wdt_test=no_user_checkin \
-a5fb_keep_on=1 a5fb_noconsole=1 a5fb_perf=1 a5fb_hz=60 sweetfb_native=1 sweetfb_scale=1 \
+a5fb_keep_on=1 a5fb_perf=1 a5fb_hz=60 sweetfb_native=1 sweetfb_scale=1 \
 sweetfb_lw=750 sweetfb_lh=1334 sweetfb_gpu=1 cpus=8 herogl=1 sweettop=1 \
 vm_compression_limit=98304 vm_compressor=2 \
 heronoexec=vmd,searchd,ReportCrash,aggregated,analyticsd,cloudd,homed,driverkitd \
-glsb3=1 herogpu_mhz=650 herocpu_mhz=2288 herosb=1 herocap=coreduetd:20"
+glsb3=1 herocpu_mhz=1976 herosb=1 herocap=coreduetd:20"
 
 python3 tools/mkpayload.py kernel.development.herolte hero2lte-3g.adt payload.bin \
   --cmdline "$CMDLINE"
@@ -111,7 +111,13 @@ python3 tools/mkpayload.py kernel.development.herolte hero2lte-3g.adt payload.bi
 Keep `-noprogress`: a line without it panicked early on the flat S7. The
 upstream line with `sweetsample=-` is 614 characters; `mkpayload.py` silently
 truncates at 607, so the Edge command omits that optional process-sampler
-switch. This shortened value is 600 characters.
+switch. This value is 567 characters.
+
+This is the visually clean 60 Hz line. Do not re-add `herogpu_mhz=650` or
+`herogpu_mhz=338`: both produced display artifacts on the Edge, with 338 MHz
+leaving corruption only in the status-bar band. Leaving `herogpu_mhz` out keeps
+the bootloader's 260 MHz GPU. The 2288 MHz CPU setting was not retested with
+the clean GPU clock; 1976 MHz is the verified value.
 
 ## 5. Probe first (recommended)
 
