@@ -494,3 +494,17 @@ until the user gives separate confirmation.
   extended to use a 5-second poll on HEROLTE (the SWEET branch keeps 30 s),
   so plug/unplug and the watchdog clear are refreshed 6x faster. Kernel
   rebuild pending; the currently flashed image still uses 30 s.
+- CI run `46199857503` compiled the 5 s kernel and applied `0346`, but the
+  job ended as a failure because the *build-tree* artifact upload hit a GitHub
+  `CreateArtifact` request timeout after 5 attempts. The **kernel** artifact
+  uploaded successfully, so it was downloaded and used: kernel SHA-256
+  `85fb0fa7971d1e2fe925ea5f86876807874f2e066b5c49d73ae0e18c06d921ab`.
+  The skipped CI LSE check was repeated locally with the same workflow script:
+  `LSE instructions in code: 0`, so Cortex-A53 compatibility still holds.
+- Built `xnu-boot-charger-fast-console.img`, SHA-256
+  `c41b17efc665ad3f1aab1b9ab0762c518f2f33d212235aa7187c40ba6d43e654` (17,967,120
+  bytes), from `payload-charger-fast-console.bin` SHA-256
+  `9cb87c13d15b87d7fa683b1c456e20f3f5bbbe455f75572e3948b7eb58c705d1`, using
+  the same 567-character clean 60 Hz / GPU-default / CPU 1976 boot line. Not
+  flashed yet; BOOT still contains the working 30 s charger image
+  `xnu-boot-charger-console.img`.
