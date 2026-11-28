@@ -168,9 +168,13 @@ until the user gives separate confirmation.
 ## 2026-11-28 — private iOS root repo created
 
 - The user approved a private root build. Created
-  `https://github.com/jonte1809/ios-a5xelte-root`, added local remote `root`,
-  pushed commit `d77c20f` as `ios-root-build`, and set that as the default
-  branch. The workflow file exists on that branch.
-- `gh workflow run ios-root.yml` initially returned 404 because the new private
-  repository's workflow index was not ready. This branch push is intended to
-  trigger `ios-root.yml` via its `push.branches: [ios-root-build]` rule.
+  `https://github.com/jonte1809/ios-a5xelte-root` and added local remote
+  `root`. Pushed `hero2lte` as `ios-root-build`.
+- `gh workflow run ios-root.yml` initially returned 404 because GitHub had not
+  indexed workflows on the branch that was first set as default. Pushed the
+  same commit as `main` and restored `main` as the default branch; the workflow
+  index then appeared. Workflow dispatch now resolves workflows from `main`
+  while running on `--ref ios-root-build`.
+- Started `ios-root` run `46163378010` (`iPhone10,3`, iOS `16.7.16`, 20,480 MiB
+  HFSX). The earlier push also started duplicate run `46163368681`; that
+  duplicate was cancelled. No device write.
