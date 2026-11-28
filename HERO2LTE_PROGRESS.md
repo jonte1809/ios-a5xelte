@@ -68,18 +68,25 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
   `shim/hero2lte/out/probe.Image`: sha256
   `ee1edb49441b7cb5a49cc3c5a331eb4277a8ad78eb9f01ee071ff41c22ed58c6`,
   1,146,896 B, kernel 10,768 B at `0x10008000`, unchanged ramdisk/DTB.
-  Candidate only; no device write.
+- Flashed only BOOT with that verified candidate (no EFS/USERDATA/RECOVERY
+  writes) and rebooted. The user reports visible probe text and a
+  `TWRP EN .. S` countdown; local OCR of the photo confirms the
+  `HERO2LTE XNU PROBE 1` header and `16K PAGES: NO`, but screen-photo moiré
+  makes the hex digits unreadable. Manual transcription is pending.
+- The countdown took longer than the first 180 s ADB wait; the handset is now
+  back in TWRP on USB (`988627...`, `recovery`, transport_id 3). No further
+  device write has been made.
 
 ### Remaining next steps
 
 1. **Ask before writing BOOT.** With explicit confirmation, push
    `probe-boot.img` to `/dev/block/platform/155a0000.ufs/by-name/BOOT` and
    reboot into the probe. Keep `boot-stock.img` to restore this Linux checkpoint.
-2. Photograph EL/SCTLR/FDT/IMAGE/MIDR/MPIDR/CNTFRQ/TRIG/INITRD/16K-PAGES and
-   add the values here. If the screen is blank, rebuild with `CFLAGS_EXTRA`
-   framebuffer overrides rather than guessing.
-3. Confirm the countdown returns to TWRP, then restore `boot-stock.img` before
-   any kernel/payload trial.
+2. Transcribe EL/SCTLR/FDT/IMAGE/MIDR/MPIDR/CNTFRQ/TRIG/INITRD/16K-PAGES from
+   the photo manually (or retake it straight-on with good focus) and add the
+   values here. Do not guess hex digits from the OCR output.
+3. Countdown return to TWRP is confirmed. Restore `boot-stock.img` only after
+   explicit confirmation, before any kernel/payload trial.
 4. Build the kernel and ADT only after the probe. A real D22AP `/product`
    donor from your IPSW is still required for the ADT.
 5. USERDATA flashing remains destructive and needs separate confirmation.
