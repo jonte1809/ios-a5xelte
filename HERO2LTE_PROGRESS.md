@@ -194,4 +194,38 @@ until the user gives separate confirmation.
   the artifact's `SHA256SUMS` verifies. Copied to gitignored
   `xnu/out/kernel.development.herolte` for `mkpayload.py`.
 - The build tree tgz is kept for local single-file compile replay. No payload,
-  ADT donor/root image or device write has been produced yet.
+  ADT donor/root image or device write had been produced at that point.
+
+## 2026-11-28 — root assets, ADTs, payloads and boot candidates
+
+- Private `ios-root` run `46163378010` completed successfully in 29m39s.
+  Release `ios-root-16.7.16-46163378010` in
+  `jonte1809/ios-a5xelte-root` published `d22ap.adt`,
+  `root.img.gz.part00..03`, `walls.tar.gz` and `SHA256SUMS`.
+- Downloaded all release assets into gitignored `artifacts/ios-root/`
+  (5.7 GiB total); `sha256sum -c SHA256SUMS` passes for every asset. The real
+  D22AP donor is `artifacts/ios-root/d22ap.adt` (186,084 B).
+- Generated ADTs with that donor:
+  - `hero2lte.adt`: `--bank2 --bank2-mb 2048 --iphone8`.
+  - `hero2lte-3g.adt`: `tools/herolte-adt-ram-banks.py`; 8 banks, boot
+    0x880000000 + 2048 MiB plus 1266 MiB of first-bank pieces = 3314 MiB.
+  - `hero2lte-1536.adt`: conservative 1536 MiB second-bank fallback.
+- Fixed the boot line in `docs/hero2lte-howto.md`: the upstream 614-character
+  value would be silently truncated at 607 by `mkpayload.py`, so the optional
+  `sweetsample=-` process-sampler switch was omitted (600 characters).
+- Built payloads with `xnu/out/kernel.development.herolte`:
+  - `payload-3g.bin`, 16,813,856 B, SHA-256
+    `7b74777f0a4698260eeaa15b554bfc1c32e1061dc5265b14017ead5494262db6`.
+  - `payload-1536.bin`, 16,813,696 B, SHA-256
+    `26fbb7bc9a331e59e7817509f1bdfb9be176ee755dc922d3c0535a1cd5249490`.
+- Packed local BOOT candidates from `boot-stock.img` with the unchanged
+  loader `shim/hero2lte/out/xnu_boot.Image` and `--append`:
+  - `xnu-boot-3g.img`, 17,965,072 B, SHA-256
+    `97c55a543755d28f2f3b7c852673bcb41e67ed069f18dd9bc4d1095b6951ec6a`.
+  - `xnu-boot-1536.img`, 17,965,072 B, SHA-256
+    `5f5bfb028455d7b12e3ac6fb8f023902b8c298672f43a196100befb0ee9dd83e`.
+  Both are candidates only; neither has been flashed.
+- Wi-Fi firmware was pulled read-only from the handset's VENDOR partition into
+  gitignored `drop/wifi/`, and the small `drop/` settings files were created.
+  `drop/wifi/network.txt` still needs the user's SSID/passphrase. No USERDATA
+  write has been made.

@@ -12,10 +12,11 @@ addresses, framebuffer base, partition links and touch/power GPIO from the
 table below. The stage-0 probe was flashed to BOOT only, produced visible text
 and a countdown back to TWRP, and all S-Boot handoff values are recorded; BOOT
 was then restored from the pulled checkpoint with hash verification. The
-`mesa-ios` artifact is downloaded and SHA-verified, and the XNU build succeeded
-with its Cortex-A53/no-LSE check. The private iOS root build is still running.
-The pulled BOOT image is a Linux/Omarchy checkpoint, not Android stock;
-preserve it.
+`mesa-ios` artifact is downloaded and SHA-verified, the XNU build succeeded
+with its Cortex-A53/no-LSE check, and the private iOS root build succeeded.
+ADTs, payloads and BOOT candidates now exist locally but no XNU payload has
+been flashed. The pulled BOOT image is a Linux/Omarchy checkpoint, not Android
+stock; preserve it.
 
 ## Delta from herolte
 
@@ -81,9 +82,9 @@ SHA-verified, and `kernel.development.herolte` was built by CI and copied to
    XNU window free. Re-check after the probe before changing `DRAM_BASE` or
    `BANK2_*` in `tools/mkadt_hero2lte.py` and the matching constants in
    `shim/hero2lte/xnu_boot.c`.
-5. Only after the probe and BOOT checkpoint are verified, flash a BOOT image
-   containing the XNU loader. USERDATA flashing is destructive and requires
-   separate confirmation.
+5. Done locally: `xnu-boot-3g.img` and `xnu-boot-1536.img` were packed from the
+   verified BOOT checkpoint, kernel and real D22AP donor; neither is flashed.
+   USERDATA flashing is destructive and still requires separate confirmation.
 
 Keep build success, probe evidence and iOS runtime behavior as separate
 claims in `HERO2LTE_PROGRESS.md`.
