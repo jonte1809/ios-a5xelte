@@ -414,3 +414,9 @@ until the user gives separate confirmation.
   characters). It targets the remaining top-band corruption by halving the
   copy cadence while keeping the clocks that gave the improvement. Not
   flashed yet; BOOT still contains `xnu-boot-lowclk-console.img`.
+- The user rejected 30 Hz, so all further candidates stay at 60 Hz. Built
+  `xnu-boot-gpudefault-console.img`, SHA-256
+  `543530eb41b6213777082c9bd1620dd71109c15132ac09302c68690c09547bcb`: the
+  `herogpu_mhz` argument is removed (bootloader's 260 MHz GPU), CPU stays at
+  1976 MHz, console enabled (567 characters). This isolates the last GPU
+  clock step without changing the 60 Hz cadence. Not flashed yet.
