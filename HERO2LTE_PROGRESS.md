@@ -482,5 +482,10 @@ until the user gives separate confirmation.
   bytes), from `payload-charger-console.bin` SHA-256
   `488638c60eaf732d5e3397b62bb017c45947f27ecec0846d795fad94ff379527`. It uses
   the verified clean 60 Hz / GPU-default / CPU 1976 MHz boot line (567
-  characters, console enabled) with the charger-state kernel. Not flashed yet;
-  BOOT still contains `xnu-boot-gpudefault-console.img`.
+  characters, console enabled) with the charger-state kernel.
+- The user approved a BOOT write and the handset was in TWRP.
+  `xnu-boot-charger-console.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `0b39f62c19054223bd9a70f857b7cad213b5b51f3cd6cc745f32d9ae4caabcec`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime test has been done after this flash yet.
