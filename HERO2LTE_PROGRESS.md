@@ -137,3 +137,17 @@ Remaining inputs that cannot be produced from this checkout alone:
 When those inputs exist, the local commands are in
 `docs/hero2lte-howto.md` sections 4-7. Nothing in that path writes USERDATA
 until the user gives separate confirmation.
+
+## 2026-11-28 — CI builds started (user approved)
+
+- The user authenticated `gh` as `jonte1809` and approved a fork, push and
+  workflow triggers. This supersedes the earlier local-only choice.
+- Created `https://github.com/jonte1809/ios-a5xelte`, added local remote `mine`
+  and pushed `hero2lte` at commit `4608cd1`.
+- Changed the fork's default branch from `main` to `hero2lte`:
+  `workflow_dispatch` resolves the workflow file from the default branch, and
+  upstream `main` has no `xnu.yml`/`mesa-ios.yml`.
+- Started `xnu` run `46162321999` (`workflow_dispatch`, `MACHINE_CONFIG=HEROLTE`)
+  and `mesa-ios` run `46162323961`. The push also started `xnu` run
+  `46162292977`; concurrency on the ref may cancel that duplicate.
+- Awaiting artifacts. No kernel/root/payload result yet and no device write.
