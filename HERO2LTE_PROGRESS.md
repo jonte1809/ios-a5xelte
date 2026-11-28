@@ -116,3 +116,24 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
 5. Build the kernel and ADT only after the probe. A real D22AP `/product`
    donor from your IPSW is still required for the ADT.
 6. USERDATA flashing remains destructive and needs separate confirmation.
+
+## Local-only path (user choice 2026-11-28)
+
+The user asked to keep everything local. No push, fork, GitHub Actions trigger
+or further device write will be made until they change that decision.
+
+Remaining inputs that cannot be produced from this checkout alone:
+
+- `kernel.development.herolte`: the upstream project builds XNU on macOS via
+  the `xnu` workflow. There is no macOS XNU toolchain here, so a prebuilt
+  artifact or a later CI run is required.
+- `d22ap.adt`: the real iPhone X `/product` donor from Apple's IPSW. The local
+  ADT syntax test used a synthetic donor only; it is not usable for a payload.
+- `root.img.gz.part00..02`: built from Apple's IPSW in a private repository.
+- `mesa-ios` artifact: Panfrost/EAGL/helper binaries for the drop zone.
+- Wi-Fi firmware from the user's own VENDOR partition and their private
+  `network.txt`.
+
+When those inputs exist, the local commands are in
+`docs/hero2lte-howto.md` sections 4-7. Nothing in that path writes USERDATA
+until the user gives separate confirmation.
