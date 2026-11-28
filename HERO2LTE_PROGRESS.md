@@ -401,5 +401,16 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `06a64eaf6ca8c2e9ef9447c1917df50ba58c77b261ca0f4b2068ca8622733424`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  The 30 Hz candidate remains unflashed. No reboot/runtime test has been done
-  after this flash yet.
+  The 30 Hz candidate remains unflashed.
+- User follow-up after reboot: with `herogpu_mhz=338 herocpu_mhz=1976`, the
+  artifacts are **much reduced**: they now appear only at the top of the
+  screen around the status bar. This is the first meaningful improvement and
+  implicates the previous 650 MHz GPU / 2288 MHz CPU settings. The remaining
+  top-band corruption still matches the copy overrunning the start of the
+  panel's read (patch `0298` describes exactly this failure mode).
+- Built `xnu-boot-lowclk-hz30-console.img`, SHA-256
+  `a7471a5ca2b5a1b884961ceddd630f012013c74f72e80ddbe1c706f8b42d3caa`, with
+  `herogpu_mhz=338 herocpu_mhz=1976 a5fb_hz=30` and the console enabled (583
+  characters). It targets the remaining top-band corruption by halving the
+  copy cadence while keeping the clocks that gave the improvement. Not
+  flashed yet; BOOT still contains `xnu-boot-lowclk-console.img`.
