@@ -85,18 +85,30 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
   - `MIDR = 0x410fd034` — Cortex-A53 r0p4.
   - `MPIDR = 0x80000100` — boot CPU in the A53 cluster.
   - `MMFR0 = 0x1122` — TGran16=0, matching `16K PAGES: NO`.
-  - Still pending: `PFR0`, `ISAR0`, `CNTFRQ`, `TRIG`, `INITRD`, `INITRD END`.
+- Remaining probe values, transcribed by the user:
+  - `PFR0 = 0x2222`
+  - `ISAR0 = 0x11120`
+  - `CNTFRQ = 0` — S-Boot does not program the counter frequency. The probe
+    and loader only use a 26 MHz fallback for their countdown; this is not
+    evidence that XNU's timer setup is valid.
+  - `TRIG = 0x12b0` — framebuffer trigger value before `hero_fb_enable()`.
+  - `INITRD = 0x89000000`, `INITRD END = 0x890e404d`: length `0xe404d` =
+    933,965 B, exactly the BOOT header's ramdisk size. S-Boot relocated the
+    initrd from the DTB's original `0x82000000`; the loader's low-window
+    check still accepts `0x89000000..0x890e404d` because it is below
+    `RAM_BASE`.
+  - `16K PAGES: NO` confirmed; countdown line `TWRP EN 24 S` observed.
 
 ### Remaining next steps
 
-1. **Ask before writing BOOT.** With explicit confirmation, push
-   `probe-boot.img` to `/dev/block/platform/155a0000.ufs/by-name/BOOT` and
-   reboot into the probe. Keep `boot-stock.img` to restore this Linux checkpoint.
-2. Transcribe EL/SCTLR/FDT/IMAGE/MIDR/MPIDR/CNTFRQ/TRIG/INITRD/16K-PAGES from
-   the photo manually (or retake it straight-on with good focus) and add the
-   values here. Do not guess hex digits from the OCR output.
+1. Done: wrote `probe-boot.img` to BOOT only, with hash verification, after
+   explicit confirmation. Kept `boot-stock.img` for restoration.
+2. Done: transcribed all probe values above; no hex digits were guessed from
+   OCR.
 3. Countdown return to TWRP is confirmed. Restore `boot-stock.img` only after
    explicit confirmation, before any kernel/payload trial.
-4. Build the kernel and ADT only after the probe. A real D22AP `/product`
+4. Resolve the `CNTFRQ = 0` handoff before relying on XNU timers; verify the
+   DTB/patch path sets a real counter frequency.
+5. Build the kernel and ADT only after the probe. A real D22AP `/product`
    donor from your IPSW is still required for the ADT.
-5. USERDATA flashing remains destructive and needs separate confirmation.
+6. USERDATA flashing remains destructive and needs separate confirmation.

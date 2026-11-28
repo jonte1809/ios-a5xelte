@@ -20,7 +20,8 @@ stock; preserve it.
 | --- | --- | --- | --- |
 | Model | SM-G930F | **SM-G935F / `hero2lte`** | confirmed by `getprop`; bootloader `G935FXXU8EVH3` |
 | SoC/boot CPU | Exynos 8890, A53 MPIDR `0x100` | Exynos 8890, hw_rev 8..10; probe: MIDR `0x410fd034`, MPIDR `0x80000100`, EL1 | DTB chip 8890, `androidboot.hardware=samsungexynos8890`; probe photo values recorded in progress log |
-| GIC / timer | `0x11001000`, INTID 27 | GIC `0x11001000` | DTB confirms GIC; timer INTID still needs probe/XNU |
+| GIC / timer | `0x11001000`, INTID 27 | GIC `0x11001000`; probe: `CNTFRQ=0` | DTB confirms GIC; S-Boot leaves the counter frequency unprogrammed — verify XNU's timer setup |
+| S-Boot handoff | flat S7 probe values | probe: EL1, FDT `0x8a000000`, IMAGE `0x800d4000`, initrd `0x89000000..0x890e404d` | values in `HERO2LTE_PROGRESS.md`; payload appended to Image, not initrd |
 | RAM banks | `0x80000000+~2 GiB`, `0x880000000+2 GiB` | `0x80000000+0x7e400000`, `0x880000000+0x80000000` | DTB + `dram_info=...,4G`; XNU bank boot still untested |
 | S-Boot framebuffer | `0xe2a00000`, 1440x2560 XRGB8888 | base `0xe2a00000` confirmed; size 1440x2560 assumed | cmdline confirms base; probe photo for text/resolution, override with `CFLAGS_EXTRA` |
 | DECON_F trigger | `0x13960000 + 0x70` | DECON_F `0x13960000` confirmed | DTB; trigger offset still needs probe |
@@ -56,10 +57,9 @@ identifiers and expresses the device identity in the ADT (`compatible`,
 - `tools/hero2lte-collect.sh`: read-only inventory helper for TWRP.
 
 Local validation: the loader builds with `aarch64-linux-gnu-gcc`, the ADT
-generator compiles/parses with a donor, and device evidence is recorded in
-`HERO2LTE_PROGRESS.md`. `probe-boot.img` has been packed from the Linux BOOT
-checkpoint but not flashed. No kernel build, no probe photo, no iOS runtime
-test.
+generator compiles/parses with a donor, and the stage-0 probe has been flashed
+to BOOT only and photographed. All probe values are recorded in
+`HERO2LTE_PROGRESS.md`. No kernel build, no payload boot, no iOS runtime test.
 
 ## Verification checklist before flashing XNU
 
