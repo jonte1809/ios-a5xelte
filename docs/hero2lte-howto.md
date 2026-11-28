@@ -27,6 +27,10 @@ their sizes. The usual 8890 names are `BOOT=sda5`, `VENDOR=sda16` and
 `USERDATA=sda18`, but use what your phone reports. Keep EFS and BOOT backups
 on the PC. The inventory script does not write partitions.
 
+On this handset the current BOOT image was a Linux/Omarchy checkpoint, not
+Samsung Android stock. Keep the pulled `boot-stock.img` untouched; all
+candidates below are built from a copy of that file.
+
 Optional: dump the stock BOOT for repacking (no partition write):
 
 ```sh

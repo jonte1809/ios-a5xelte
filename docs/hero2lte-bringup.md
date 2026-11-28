@@ -5,23 +5,27 @@ S7 Edge is the same Exynos 8890 family, so the boot path, XNU patches and user
 image can be reused. The differences are the Edge panel/board identity, battery
 capacity, and values that must be confirmed on the real G935F.
 
-**Evidence status:** no XNU boot has been attempted on the Edge. The user has
-an SM-G935F with an unlocked bootloader and TWRP. Everything below marked
-"assumed" comes from the flat S7 port or Samsung's shared 8890 DTS, not from
-the Edge handset.
+**Evidence status:** no XNU boot has been attempted on the Edge. A read-only
+TWRP inventory and inspection of the current BOOT DTB are recorded in
+`HERO2LTE_PROGRESS.md`; they confirm the 8890 SoC, 4 GiB RAM, GIC/UFS/DECON
+addresses, framebuffer base, partition links and touch/power GPIO from the
+table below. The stage-0 probe has been packed but not flashed, so the actual
+S-Boot handoff, MIDR/MPIDR, panel text and initrd range on this handset remain
+unverified. The pulled BOOT image is a Linux/Omarchy checkpoint, not Android
+stock; preserve it.
 
 ## Delta from herolte
 
 | Item | herolte value | hero2lte starting value | Verify by |
 | --- | --- | --- | --- |
-| Model | SM-G930F | **SM-G935F** | `getprop ro.product.model` in TWRP |
-| SoC/boot CPU | Exynos 8890, A53 MPIDR `0x100` | same family, assumed same | probe photo (`MIDR`/`MPIDR`) |
-| GIC / timer | `0x11001000`, INTID 27 | assumed same | probe + XNU console |
-| RAM banks | `0x80000000+~2 GiB`, `0x880000000+2 GiB` | assumed same (G935F has 4 GiB) | stock BOOT DTB, `/proc/cmdline`, ADT bank boot |
-| S-Boot framebuffer | `0xe2a00000`, 1440x2560 XRGB8888 | **assumed same** | stage-0 probe photo; override with `CFLAGS_EXTRA` |
-| DECON_F trigger | `0x13960000 + 0x70` | assumed same | stage-0 probe photo |
-| UFS | `0x155a0000`; BOOT `sda5`, USERDATA `sda18`, VENDOR `sda16` | assumed same | `ls -l /dev/block/platform/*/by-name/` |
-| Touch / keys | `sec_ts` HSI2C `0x14e10000`; Power GPA2-4 | assumed same | XNU touch/button test |
+| Model | SM-G930F | **SM-G935F / `hero2lte`** | confirmed by `getprop`; bootloader `G935FXXU8EVH3` |
+| SoC/boot CPU | Exynos 8890, A53 MPIDR `0x100` | Exynos 8890, hw_rev 8..10 | DTB chip 8890, `androidboot.hardware=samsungexynos8890`; MPIDR still needs probe |
+| GIC / timer | `0x11001000`, INTID 27 | GIC `0x11001000` | DTB confirms GIC; timer INTID still needs probe/XNU |
+| RAM banks | `0x80000000+~2 GiB`, `0x880000000+2 GiB` | `0x80000000+0x7e400000`, `0x880000000+0x80000000` | DTB + `dram_info=...,4G`; XNU bank boot still untested |
+| S-Boot framebuffer | `0xe2a00000`, 1440x2560 XRGB8888 | base `0xe2a00000` confirmed; size 1440x2560 assumed | cmdline confirms base; probe photo for text/resolution, override with `CFLAGS_EXTRA` |
+| DECON_F trigger | `0x13960000 + 0x70` | DECON_F `0x13960000` confirmed | DTB; trigger offset still needs probe |
+| UFS | `0x155a0000`; BOOT `sda5`, USERDATA `sda18`, VENDOR `sda16` | confirmed | DTB regs +0/+0x100/+0x1000/+0x2000; by-name links and sizes in progress log |
+| Touch / keys | `sec_ts` HSI2C `0x14e10000`; Power GPA2-4 | confirmed in DTB | `sec,sec_ts` @0x48, project `HERO2`/`G935`; XNU driver still untested |
 | Battery design | 3000 mAh (EB-BG930ABE) | **3600 mAh (EB-BG935ABE)** | patch 0220 changed on this branch |
 | Kernel config | `HEROLTE` | **still `HEROLTE`** | see below |
 | ADT identity | `samsung,herolte`, `herolte-entry` | adds `samsung,hero2lte`, `hero2lte-entry` | `mkadt_hero2lte.py` |
@@ -51,23 +55,28 @@ identifiers and expresses the device identity in the ADT (`compatible`,
 - `docs/hero2lte-howto.md`, `HERO2LTE_PROGRESS.md`: procedure and evidence log.
 - `tools/hero2lte-collect.sh`: read-only inventory helper for TWRP.
 
-Local validation done so far: the loader builds with `aarch64-linux-gnu-gcc`
-and the ADT generator compiles/parses. No kernel build, no boot image flashed,
-no phone evidence collected in this repository.
+Local validation: the loader builds with `aarch64-linux-gnu-gcc`, the ADT
+generator compiles/parses with a donor, and device evidence is recorded in
+`HERO2LTE_PROGRESS.md`. `probe-boot.img` has been packed from the Linux BOOT
+checkpoint but not flashed. No kernel build, no probe photo, no iOS runtime
+test.
 
 ## Verification checklist before flashing XNU
 
-1. In TWRP, run `sh tools/hero2lte-collect.sh hero2lte-device.txt` and check
-   model, partition links, sizes and `/proc/cmdline`.
-2. Back up BOOT and EFS to the PC. Keep them off the phone and out of git.
-3. Pack and boot `shim/hero2lte/out/probe.Image`. Confirm EL1, MMU off, FDT
-   address, MIDR/MPIDR, initrd range, visible probe text and automatic return
-   to TWRP. If the Edge's framebuffer differs, rebuild with `CFLAGS_EXTRA`.
-4. Confirm the S-Boot DTB RAM reservations (`TIMA`, `ION`, ESS) leave the
-   chosen XNU window free. Adjust `DRAM_BASE`/`BANK2_*` in
-   `tools/mkadt_hero2lte.py` and the matching constants in
-   `shim/hero2lte/xnu_boot.c` before using a payload.
-5. Only after the probe and stock BOOT backup are verified, flash a BOOT image
+1. Done 2026-11-28: ran `sh tools/hero2lte-collect.sh hero2lte-device.txt`
+   and checked model, partition links, sizes and `/proc/cmdline`.
+2. Done for BOOT: pulled the current Linux checkpoint to gitignored
+   `boot-stock.img`. An EFS/TWRP backup is still recommended; keep both off the
+   phone and out of git.
+3. Packed `probe-boot.img`; flashing and photographing it still require explicit
+   confirmation. Confirm EL1, MMU off, FDT address, MIDR/MPIDR, initrd range,
+   visible probe text and automatic return to TWRP. If the Edge's framebuffer
+   differs, rebuild with `CFLAGS_EXTRA`.
+4. Done from the current BOOT DTB: TIMA/ION/media carve-outs leave the chosen
+   XNU window free. Re-check after the probe before changing `DRAM_BASE` or
+   `BANK2_*` in `tools/mkadt_hero2lte.py` and the matching constants in
+   `shim/hero2lte/xnu_boot.c`.
+5. Only after the probe and BOOT checkpoint are verified, flash a BOOT image
    containing the XNU loader. USERDATA flashing is destructive and requires
    separate confirmation.
 

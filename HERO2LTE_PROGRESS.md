@@ -32,15 +32,54 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
   0106/0112/0115/0129 (patches moved to `patches-pending` upstream), not a new
   break. **Kernel not built. Probe not run. No boot image flashed.**
 
-### Next evidence to collect
+## 2026-11-28 — TWRP inventory and BOOT checkpoint (read-only)
 
-1. Run `sh tools/hero2lte-collect.sh hero2lte-device.txt` in TWRP: model,
-   `/proc/cmdline`, BOOT/USERDATA/VENDOR symlinks and sizes.
-2. Back up the stock BOOT and EFS to the PC; keep them out of git.
-3. Pack `shim/hero2lte/out/probe.Image` into a copy of the stock BOOT and boot
-   it. Photograph EL/SCTLR/FDT/IMAGE/MIDR/MPIDR/CNTFRQ/initrd values and the
-   framebuffer text; confirm the countdown returns to TWRP.
-4. Compare the stock BOOT DTB RAM reservations against the XNU window and
-   second bank before generating a payload.
-5. Only then build the kernel and flash a real XNU BOOT image. USERDATA is
-   destructive; confirm separately before flashing the iOS root.
+- Phone in TWRP: `adb devices` reports `hero2lte` / `Galaxy_S7_Edge` / recovery.
+  `getprop` confirms `Galaxy_S7_Edge`, `hero2lte`, bootloader `G935FXXU8EVH3`.
+- `sh tools/hero2lte-collect.sh hero2lte-device.txt` completed. The output is
+  gitignored and private (serial and full cmdline); **no partition was written**.
+- `/proc/cmdline` confirms `s3cfb.bootloaderfb=0xe2a00000`,
+  `androidboot.dram_info=01,05,00,4G`, `androidboot.hw_rev=9`,
+  `androidboot.hardware=samsungexynos8890`, `bootmode=2` (recovery). It does not
+  report panel resolution or MPIDR.
+- by-name links: `BOOT=sda5`, `VENDOR=sda16`, `USERDATA=sda18`; sizes: BOOT
+  41,943,040 B, VENDOR 590,004,224 B, USERDATA 22,313,934,848 B.
+- Pulled the current BOOT to gitignored `boot-stock.img`, sha256
+  `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`. It is
+  **a Linux/Omarchy BOOT checkpoint, not Samsung Android stock**: arm64 Linux
+  kernel 34,765,824 B, cmdline `root=LABEL=omarchy_root rootfstype=ext4 rootwait
+  rw console=tty0 console=ttySAC0,115200n8`, ramdisk 933,965 B, DTBH/DTB
+  196,608 B. Preserve this file; every candidate is built from a copy.
+- Extracted DTB (DTBH v2, chip 8890, hw_rev 8..10) confirms:
+  - `memory@80000000` = `0x80000000 + 0x7e400000`; `memory@880000000` =
+    `0x880000000 + 0x80000000` (4 GiB total).
+  - reserved-memory TIMA at `0xb1000000 + 0x200000`, then ION/media/GPU/camera
+    carve-outs; the chosen XNU window `0x90000000 + 0x20000000` ends at
+    `0xb0000000`, below TIMA.
+  - GIC `0x11001000`, DECON_F `0x13960000`, UFS `0x155a0000` (regs at +0,
+    +0x100, +0x1000, +0x2000), chosen initrd `0x82000000..0x820fffff`.
+  - `sec,sec_ts` at I2C `0x48` on HSI2C `0x14e10000`, project strings
+    `HERO2`/`G935`; power key GPA2 pin 4 active low
+    (`gpios=<0x21 0x04 0x0f>`).
+- These confirm the hardware rows previously marked assumed in
+  `docs/hero2lte-bringup.md`. **Probe text, EL/MPIDR handoff, actual S-Boot FDT
+  address, iOS boot and battery reading are still unverified.**
+- Packed `probe-boot.img` from `boot-stock.img` plus
+  `shim/hero2lte/out/probe.Image`: sha256
+  `ee1edb49441b7cb5a49cc3c5a331eb4277a8ad78eb9f01ee071ff41c22ed58c6`,
+  1,146,896 B, kernel 10,768 B at `0x10008000`, unchanged ramdisk/DTB.
+  Candidate only; no device write.
+
+### Remaining next steps
+
+1. **Ask before writing BOOT.** With explicit confirmation, push
+   `probe-boot.img` to `/dev/block/platform/155a0000.ufs/by-name/BOOT` and
+   reboot into the probe. Keep `boot-stock.img` to restore this Linux checkpoint.
+2. Photograph EL/SCTLR/FDT/IMAGE/MIDR/MPIDR/CNTFRQ/TRIG/INITRD/16K-PAGES and
+   add the values here. If the screen is blank, rebuild with `CFLAGS_EXTRA`
+   framebuffer overrides rather than guessing.
+3. Confirm the countdown returns to TWRP, then restore `boot-stock.img` before
+   any kernel/payload trial.
+4. Build the kernel and ADT only after the probe. A real D22AP `/product`
+   donor from your IPSW is still required for the ADT.
+5. USERDATA flashing remains destructive and needs separate confirmation.
