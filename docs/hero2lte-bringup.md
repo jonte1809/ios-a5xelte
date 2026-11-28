@@ -16,9 +16,10 @@ was then restored from the pulled checkpoint with hash verification. The
 with its Cortex-A53/no-LSE check, and the private iOS root build succeeded.
 ADTs and payloads were built, the USERDATA root/drop package was written, and
 `xnu-boot-3g.img` was flashed to BOOT with hash verification. The first runtime
-boot reached the Apple logo according to the user; lock screen/SpringBoard and
-runtime stability are still unverified. The pulled BOOT image is a
-Linux/Omarchy checkpoint, not Android stock; preserve it.
+boot reached usable iOS/SpringBoard according to the user, with significant
+GPU/screen artifacts still to diagnose. No panic log has been pulled. The
+pulled BOOT image is a Linux/Omarchy checkpoint, not Android stock; preserve
+it.
 
 ## Delta from herolte
 

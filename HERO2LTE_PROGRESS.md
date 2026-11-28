@@ -251,4 +251,9 @@ until the user gives separate confirmation.
   no longer in recovery and the user reports an **iOS boot / Apple logo**.
 - This only confirms that the XNU payload started far enough to show Apple
   boot UI. Lock screen/SpringBoard arrival, Wi-Fi/GPU behavior and panic logs
-  are still unverified. No further device write was made.
+  were still unverified at that point.
+- User follow-up: the handset **boots into usable iOS/SpringBoard as expected**,
+  but there are many GPU/screen artifacts. This is the first successful Edge
+  runtime boot; it is not a clean display result yet. No panic log has been
+  pulled and no further device write was made. Wi-Fi is not expected to
+  connect because `network.txt` was intentionally omitted from the drop.
