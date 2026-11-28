@@ -517,3 +517,32 @@ until the user gives separate confirmation.
   good** with the 5 s poll, and the display artifacts remain gone. This is now
   the preferred daily BOOT: charger state works, detection is fast, GPU is at
   the bootloader default, CPU is 1976 MHz, and the panel runs at 60 Hz.
+
+## 2026-11-29 — screen brightness control
+
+- User asked to make screen brightness work. Investigation found that the
+  README's `0343` brightness claim was stale: CI skipped `0342`, `0343` and
+  `0344`. `0342` still expects the flat-S7 3000 mAh `SweetBattery.cpp` context,
+  while the live Edge source has 3600 mAh; `0343` and `0344` depend on Note FE
+  functions from that unapplied patch. The live kernel has no backlight sysctl,
+  no `AppleARMBacklight` child and no brightness boot-arg parser, so
+  `herobrightmin=64` was inert. The PWM found on this board (`0x136c0000`) is
+  the haptic motor, not an LCD backlight.
+- Ported only the brightness subset of `0342` into a standalone patch,
+  `xnu/patches/0347-hero2lte-brightness-control.patch`, generated against the
+  CI build tree from run `46198326315` (post-`0346`) with CI-relative paths
+  (`a/bsd/...`, `a/iokit/...`). It does not include the camera, Bluetooth,
+  charger, load-governor, GPU-IRQ or zero-copy hunks that made `0342`
+  unapplicable or risky. It adds:
+  - `kern.notefe_brightness` (0-255) in `herolte_gl.c`;
+  - an `AppleARMBacklight` child of the display with `IODisplayParameters`
+    and `backlight-control`, so CoreBrightness has a normal backlight to
+    drive (`notefe_bl=0` disables it, default on);
+  - GPU present-copy dimming in `herolte_gpu.c`: blend `A + B*C` with
+    `C = level/255`, leaving the exact previous blend state at 255;
+  - `herobrightmin=N` (default 64, clamped to 12..255) so iOS's missing light
+    sensor cannot ask for 1 and leave the panel black.
+- The patch dry-applies cleanly from the `xnu/` build root. It does not overlap
+  `0346`, so it also applies to the current 5 s charger source.
+  `tools/validate-repo.py` reports only the same four pre-existing numbering
+  gaps. No kernel build, BOOT write or runtime test has been done yet.

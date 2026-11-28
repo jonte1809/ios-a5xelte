@@ -125,6 +125,14 @@ are visible quickly and the watchdog is cleared often. Optional boot arguments:
 `herochgwdt=0` makes it read-only, and `herochgma=N` sets the input current
 limit (default 1500 mA, maximum 2000; `0` keeps S-Boot's limit).
 
+Brightness is provided by patch `0347`. An `AppleARMBacklight` child under the
+display exposes `IODisplayParameters` to CoreBrightness; its value is mapped to
+`kern.notefe_brightness` (0-255) and `herolte_gpu.c` scales the GPU's present
+copy by `level/255`. This needs the GPU path (`herogl=1`, present in the clean
+line above). Optional boot arguments: `herobrightmin=N` sets the dimmest level
+(default 64, clamped to 12..255) and `notefe_bl=0` disables the backlight child.
+`sysctl kern.notefe_brightness=128` can test the panel path without the slider.
+
 ## 5. Probe first (recommended)
 
 Pack the stage-0 probe into a copy of the stock BOOT and flash only BOOT:
