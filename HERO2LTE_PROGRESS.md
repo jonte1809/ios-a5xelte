@@ -231,5 +231,17 @@ until the user gives separate confirmation.
 - The user explicitly approved the destructive trial with the 3 GiB candidate:
   write all four root parts and the drop package to USERDATA (erasing Android
   data), then flash `xnu-boot-3g.img` to BOOT with hash verification. EFS,
-  modem, persist, RECOVERY and the bootloader remain untouched. The trial was
-  started; its result is not yet recorded here.
+  modem, persist, RECOVERY and the bootloader remain untouched.
+- Trial result: completed successfully while the phone stayed in TWRP.
+  - USERDATA root: 20,480 MiB image, 193 chunks written over USB, 127 zero
+    chunks cleared on-device, 0 resumed chunks. Decompressed image SHA-256
+    `4dcfa4e91347f73d2fe090a1a2652833041ab21bb4f436193bdfad43ac86e0e1`.
+  - USERDATA drop package: 18,010,112 bytes at block 5,413,945, read back and
+    verified. It includes `hero-run`, the test app, GL/test env files,
+    disabled.list, wallpaper/gestures flags, Mesa/EAGL/audio libraries and the
+    three VENDOR Wi-Fi firmware files. `network.txt` was intentionally absent.
+  - BOOT: `xnu-boot-3g.img` written only to
+    `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+    `97c55a543755d28f2f3b7c852673bcb41e67ed069f18dd9bc4d1095b6951ec6a`.
+  - No EFS, modem, persist, RECOVERY or bootloader write. No iOS boot attempt
+    has been made yet.
