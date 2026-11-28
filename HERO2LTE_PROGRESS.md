@@ -459,5 +459,8 @@ until the user gives separate confirmation.
   standalone patch is against the live 3600 mAh source.
 - The patch dry-applies cleanly to the downloaded CI build tree;
   `tools/validate-repo.py` still reports only the same four pre-existing
-  upstream numbering gaps. No kernel rebuild or device write has been done
-  yet.
+  upstream numbering gaps. Committed as `4eab7fa`, then refined as `83cf054`
+  to use the fresh battery thermistor reading with a named 60 C limit and to
+  log the charger's bypass/boost byte and battery temperature. The first CI
+  run `46196193887` was cancelled by the push; the rebuilt run is
+  `46196258404`. No device write has been done yet.
