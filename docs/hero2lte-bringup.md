@@ -19,7 +19,7 @@ stock; preserve it.
 | Item | herolte value | hero2lte starting value | Verify by |
 | --- | --- | --- | --- |
 | Model | SM-G930F | **SM-G935F / `hero2lte`** | confirmed by `getprop`; bootloader `G935FXXU8EVH3` |
-| SoC/boot CPU | Exynos 8890, A53 MPIDR `0x100` | Exynos 8890, hw_rev 8..10 | DTB chip 8890, `androidboot.hardware=samsungexynos8890`; MPIDR still needs probe |
+| SoC/boot CPU | Exynos 8890, A53 MPIDR `0x100` | Exynos 8890, hw_rev 8..10; probe: MIDR `0x410fd034`, MPIDR `0x80000100`, EL1 | DTB chip 8890, `androidboot.hardware=samsungexynos8890`; probe photo values recorded in progress log |
 | GIC / timer | `0x11001000`, INTID 27 | GIC `0x11001000` | DTB confirms GIC; timer INTID still needs probe/XNU |
 | RAM banks | `0x80000000+~2 GiB`, `0x880000000+2 GiB` | `0x80000000+0x7e400000`, `0x880000000+0x80000000` | DTB + `dram_info=...,4G`; XNU bank boot still untested |
 | S-Boot framebuffer | `0xe2a00000`, 1440x2560 XRGB8888 | base `0xe2a00000` confirmed; size 1440x2560 assumed | cmdline confirms base; probe photo for text/resolution, override with `CFLAGS_EXTRA` |

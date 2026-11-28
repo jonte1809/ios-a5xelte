@@ -76,6 +76,16 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
 - The countdown took longer than the first 180 s ADB wait; the handset is now
   back in TWRP on USB (`988627...`, `recovery`, transport_id 3). No further
   device write has been made.
+- Manually transcribed from the first probe photo:
+  - `EL = 0x1` — EL1 as expected.
+  - `SCTLR = 0x30c5183e` — MMU bit clear, so the handoff is physical-address.
+  - `FDT = 0x8a000000` — actual S-Boot FDT pointer on this handset.
+  - `IMAGE = 0x800d4000` — runtime `_start` address reported by `adr`; differs
+    from the BOOT header's `kernel_addr=0x10008000`, so keep both facts.
+  - `MIDR = 0x410fd034` — Cortex-A53 r0p4.
+  - `MPIDR = 0x80000100` — boot CPU in the A53 cluster.
+  - `MMFR0 = 0x1122` — TGran16=0, matching `16K PAGES: NO`.
+  - Still pending: `PFR0`, `ISAR0`, `CNTFRQ`, `TRIG`, `INITRD`, `INITRD END`.
 
 ### Remaining next steps
 
