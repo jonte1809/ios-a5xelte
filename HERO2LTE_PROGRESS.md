@@ -471,4 +471,16 @@ until the user gives separate confirmation.
   `SweetBattery.cpp`: the new `bool full` collided with the gauge's existing
   `unsigned full`, so the `herolte_chg_poll()` call had no matching overload.
   The charger state is now named `chg_full`; the gauge's `full` remains only
-  for the mAh log. No device write has been done yet.
+  for the mAh log. CI run `46198326315` then succeeded, with the log showing
+  `Applying patch: .../0346-herolte-charger-state.patch` and no skip for it.
+  The new kernel is `xnu/out/kernel.development.herolte`, SHA-256
+  `c2e6b589dd1f83c177d28178de28d8103b1b98b395bf1cd1cb8fed24b12d54b5`; the
+  previous visually clean kernel is preserved as
+  `xnu/out/kernel.development.herolte.clean-display`.
+- Built `xnu-boot-charger-console.img`, SHA-256
+  `0b39f62c19054223bd9a70f857b7cad213b5b51f3cd6cc745f32d9ae4caabcec` (17,967,120
+  bytes), from `payload-charger-console.bin` SHA-256
+  `488638c60eaf732d5e3397b62bb017c45947f27ecec0846d795fad94ff379527`. It uses
+  the verified clean 60 Hz / GPU-default / CPU 1976 MHz boot line (567
+  characters, console enabled) with the charger-state kernel. Not flashed yet;
+  BOOT still contains `xnu-boot-gpudefault-console.img`.
