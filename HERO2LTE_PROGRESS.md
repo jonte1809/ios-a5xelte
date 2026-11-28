@@ -260,3 +260,7 @@ until the user gives separate confirmation.
 - User characterization: tearing/flicker, lines/noise/corruption and
   ghosting/stale frames. They chose to keep testing iOS first, so no log pull
   or boot-argument change has been made yet.
+- Follow-up observations: artifacts appear everywhere, are mixed on idle/static
+  screens and worsen with movement, and sleep/wake clears them temporarily.
+  This points at the display/scanout pipeline rather than a single app's GPU
+  rendering. No logs or boot-argument change have been made yet.
