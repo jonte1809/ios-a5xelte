@@ -227,5 +227,9 @@ until the user gives separate confirmation.
   Both are candidates only; neither has been flashed.
 - Wi-Fi firmware was pulled read-only from the handset's VENDOR partition into
   gitignored `drop/wifi/`, and the small `drop/` settings files were created.
-  `drop/wifi/network.txt` still needs the user's SSID/passphrase. No USERDATA
-  write has been made.
+  `drop/wifi/network.txt` is absent; the user chose to proceed without it.
+- The user explicitly approved the destructive trial with the 3 GiB candidate:
+  write all four root parts and the drop package to USERDATA (erasing Android
+  data), then flash `xnu-boot-3g.img` to BOOT with hash verification. EFS,
+  modem, persist, RECOVERY and the bootloader remain untouched. The trial was
+  started; its result is not yet recorded here.
