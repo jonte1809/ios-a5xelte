@@ -508,3 +508,9 @@ until the user gives separate confirmation.
   the same 567-character clean 60 Hz / GPU-default / CPU 1976 boot line. Not
   flashed yet; BOOT still contains the working 30 s charger image
   `xnu-boot-charger-console.img`.
+- The user approved a BOOT write, returned the handset to TWRP, and
+  `xnu-boot-charger-fast-console.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `c41b17efc665ad3f1aab1b9ab0762c518f2f33d212235aa7187c40ba6d43e654`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime test has been done after this flash yet.
