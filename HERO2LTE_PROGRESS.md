@@ -387,3 +387,12 @@ until the user gives separate confirmation.
     `17d6bd49b1b975e7dba8fd4ea9d48a88120a51211f2674b29f819e1ba27d65d0`;
     `a5fb_hz=30` instead of 60, testing whether the copy cadence matters.
   BOOT still contains `xnu-boot-nosync-console.img`.
+- Rebuilt both above as console-enabled variants by dropping
+  `a5fb_noconsole=1` (583 characters), since the user asked to keep the boot
+  console on screen:
+  - `xnu-boot-lowclk-console.img`, SHA-256
+    `06a64eaf6ca8c2e9ef9447c1917df50ba58c77b261ca0f4b2068ca8622733424`.
+  - `xnu-boot-hz30-console.img`, SHA-256
+    `b358b669d1d9efb5514e8db29b1e04222a72ea6db591e4ee5dcaf9b5d426595d`.
+  These are the preferred next candidates; the earlier muted variants remain
+  local and unflashed. None of these four images has been written to BOOT.
