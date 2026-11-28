@@ -119,6 +119,12 @@ leaving corruption only in the status-bar band. Leaving `herogpu_mhz` out keeps
 the bootloader's 260 MHz GPU. The 2288 MHz CPU setting was not retested with
 the clean GPU clock; 1976 MHz is the verified value.
 
+Charger state is read from the MAX77854 charger slave `0x69` by patch `0346`.
+It clears the charger watchdog on every 30 s battery poll and publishes the
+charger's own cable/charging/full state to iOS. Optional boot arguments:
+`herochgwdt=0` makes it read-only, and `herochgma=N` sets the input current
+limit (default 1500 mA, maximum 2000; `0` keeps S-Boot's limit).
+
 ## 5. Probe first (recommended)
 
 Pack the stage-0 probe into a copy of the stock BOOT and flash only BOOT:

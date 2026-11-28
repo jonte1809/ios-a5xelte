@@ -438,3 +438,26 @@ until the user gives separate confirmation.
   GPU clock step above the bootloader default. Current BOOT is
   `xnu-boot-gpudefault-console.img`; USERDATA remains the original root/drop
   write.
+
+## 2026-11-28 — charger/fuel-gauge state patch
+
+- User asked for real charging status: the current build reports battery
+  percentage/voltage/current, but `IsCharging`, `ExternalConnected` and
+  `ExternalChargeCapable` are only inferred from a positive gauge current
+  (`ma > 20`). That also never clears the MAX77854 charger watchdog that
+  S-Boot leaves enabled, so charging can stop about 80 s after iOS starts.
+- Added `xnu/patches/0346-herolte-charger-state.patch`. It gives
+  `herolte_battery.c` a read/write path to charger slave `0x69` on the same
+  HSI2C1 bus, reads `CHGIN_DTLS` / `CHG_DTLS`, clears `CHG_CNFG_06 WDTCLR`
+  while the battery is under 60 C, and raises the input current limit to
+  1500 mA while a valid input is present. `herochgwdt=0` makes it read-only;
+  `herochgma=N` changes the limit (capped at 2000 mA). `SweetBattery::poll()`
+  now publishes the charger's own cable/charging/full state, falling back to
+  the gauge-current heuristic if the charger does not answer. The old
+  `0342-notefe-merge.patch` contained this code but was skipped by CI because
+  its context still expected the flat-S7 3000 mAh design capacity; this
+  standalone patch is against the live 3600 mAh source.
+- The patch dry-applies cleanly to the downloaded CI build tree;
+  `tools/validate-repo.py` still reports only the same four pre-existing
+  upstream numbering gaps. No kernel rebuild or device write has been done
+  yet.
