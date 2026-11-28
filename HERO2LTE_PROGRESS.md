@@ -339,11 +339,14 @@ until the user gives separate confirmation.
   `82c9774a8095fffa1c6bad074e50fa49c8742e869be40c9a253582ed0b43d020`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
   The DECON-sync candidate remains unflashed.
-- User follow-up after reboot: with `sweetfb_copythreads=0` the artifacts are
-  **gone / much cleaner**. This identifies the three parallel copy helpers from
-  patch `0224` as the cause of the tearing/noise/ghosting on the Edge. The
-  single-threaded copy path is the first visually clean runtime result.
+- User follow-up after reboot, then correction after further observation: the
+  artifacts are **still present** with `sweetfb_copythreads=0`. The earlier
+  "gone / much cleaner" report was mistaken. The parallel copy helpers from
+  patch `0224` are therefore not the cause, and there is still no visually
+  clean runtime result.
 - The currently flashed `xnu-boot-copy1.img` cmdline is 593 characters: it
   keeps `sweetfb_gpu=1` and the two-buffer path but omits the optional
   `glsb3=1` and `herocap=coreduetd:20` to make room for
-  `sweetfb_copythreads=0`. No log has been pulled from this boot yet.
+  `sweetfb_copythreads=0`. No log has been pulled from this boot yet. The
+  unflashed `xnu-boot-nosync.img` (`sweetfb_nosync=1`) remains the next
+  prepared test for the DECON line-counter sync path.
