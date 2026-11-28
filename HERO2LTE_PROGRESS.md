@@ -546,3 +546,20 @@ until the user gives separate confirmation.
   `0346`, so it also applies to the current 5 s charger source.
   `tools/validate-repo.py` reports only the same four pre-existing numbering
   gaps. No kernel build, BOOT write or runtime test has been done yet.
+- CI run `46202410816` succeeded, including the Cortex-A53/no-LSE check. The
+  full log shows `Applying patch: .../0347-hero2lte-brightness-control.patch`
+  and no skip for it; the expected skips are still only `0342`, `0343`, `0344`
+  and the pre-existing third-party patches. The new kernel is
+  `xnu/out/kernel.development.herolte`, SHA-256
+  `d0a2910532b06e1fdfbe563ef20f4b9d3638012228715324ece30e69645ec7b1`;
+  its strings include `HEROLTE BRIGHT`, `notefe_brightness` and the
+  `AppleARMBacklight` log messages. The verified 5 s charger kernel is
+  preserved as `xnu/out/kernel.development.herolte.charger-fast`.
+- Built `xnu-boot-brightness-console.img`, SHA-256
+  `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77` (17,971,216
+  bytes), from `payload-brightness-console.bin` SHA-256
+  `5fc2c03aaa6fbc2beb7ae0530a37e56e6bfa7eef5e58a505b9e66511df6710df`. It keeps
+  the clean 60 Hz / GPU-default / CPU 1976 MHz boot line, adds `herobrightmin=64`
+  and `notefe_bl=1`, and is 596 characters, under the 607-character limit.
+  Not flashed yet; BOOT still contains the working 5 s charger image
+  `xnu-boot-charger-fast-console.img`.
