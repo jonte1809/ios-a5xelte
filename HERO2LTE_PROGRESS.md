@@ -358,4 +358,9 @@ until the user gives separate confirmation.
   the original 3 GiB cmdline with `a5fb_noconsole=1` replaced by
   `sweetfb_nosync=1` (still 600 characters, so `glsb3=1` and
   `herocap=coreduetd:20` are retained). This combines the DECON-sync test with
-  a visible on-screen kernel console. Not flashed yet.
+  a visible on-screen kernel console.
+- The handset was in TWRP. `xnu-boot-nosync-console.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `d3afb3f4ee631d86ee5d4a62545ea3f9a28abb0477d25e07f124318b8561c9aa`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime test has been done after this flash yet.
