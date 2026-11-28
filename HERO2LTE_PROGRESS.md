@@ -88,9 +88,9 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
 - Remaining probe values, transcribed by the user:
   - `PFR0 = 0x2222`
   - `ISAR0 = 0x11120`
-  - `CNTFRQ = 0` — S-Boot does not program the counter frequency. The probe
-    and loader only use a 26 MHz fallback for their countdown; this is not
-    evidence that XNU's timer setup is valid.
+  - `CNTFRQ = 0` — same as the flat S7 handoff. The shim uses a 26 MHz fallback
+    only for its countdown; the ADT supplies `timebase-frequency=26000000`, so
+    this is not a new Edge-specific blocker.
   - `TRIG = 0x12b0` — framebuffer trigger value before `hero_fb_enable()`.
   - `INITRD = 0x89000000`, `INITRD END = 0x890e404d`: length `0xe404d` =
     933,965 B, exactly the BOOT header's ramdisk size. S-Boot relocated the
@@ -107,8 +107,8 @@ behavior. Hardware plan and assumptions: `docs/hero2lte-bringup.md`.
    OCR.
 3. Countdown return to TWRP is confirmed. Restore `boot-stock.img` only after
    explicit confirmation, before any kernel/payload trial.
-4. Resolve the `CNTFRQ = 0` handoff before relying on XNU timers; verify the
-   DTB/patch path sets a real counter frequency.
+4. Keep using the ADT's 26 MHz `timebase-frequency`; `CNTFRQ = 0` matches the
+   flat S7 probe, so do not treat it as an Edge regression.
 5. Build the kernel and ADT only after the probe. A real D22AP `/product`
    donor from your IPSW is still required for the ADT.
 6. USERDATA flashing remains destructive and needs separate confirmation.
