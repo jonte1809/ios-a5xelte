@@ -257,3 +257,6 @@ until the user gives separate confirmation.
   runtime boot; it is not a clean display result yet. No panic log has been
   pulled and no further device write was made. Wi-Fi is not expected to
   connect because `network.txt` was intentionally omitted from the drop.
+- User characterization: tearing/flicker, lines/noise/corruption and
+  ghosting/stale frames. They chose to keep testing iOS first, so no log pull
+  or boot-argument change has been made yet.
