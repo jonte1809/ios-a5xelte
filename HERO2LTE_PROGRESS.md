@@ -513,4 +513,7 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `c41b17efc665ad3f1aab1b9ab0762c518f2f33d212235aa7187c40ba6d43e654`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime test has been done after this flash yet.
+  User follow-up after reboot: charging/cable detection is **much faster /
+  good** with the 5 s poll, and the display artifacts remain gone. This is now
+  the preferred daily BOOT: charger state works, detection is fast, GPU is at
+  the bootloader default, CPU is 1976 MHz, and the panel runs at 60 Hz.
