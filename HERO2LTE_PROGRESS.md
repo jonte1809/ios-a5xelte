@@ -243,5 +243,12 @@ until the user gives separate confirmation.
   - BOOT: `xnu-boot-3g.img` written only to
     `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
     `97c55a543755d28f2f3b7c852673bcb41e67ed069f18dd9bc4d1095b6951ec6a`.
-  - No EFS, modem, persist, RECOVERY or bootloader write. No iOS boot attempt
-    has been made yet.
+  - No EFS, modem, persist, RECOVERY or bootloader write.
+
+## 2026-11-28 — first iOS runtime boot
+
+- The user approved a reboot from TWRP; `adb reboot` was sent. The handset is
+  no longer in recovery and the user reports an **iOS boot / Apple logo**.
+- This only confirms that the XNU payload started far enough to show Apple
+  boot UI. Lock screen/SpringBoard arrival, Wi-Fi/GPU behavior and panic logs
+  are still unverified. No further device write was made.

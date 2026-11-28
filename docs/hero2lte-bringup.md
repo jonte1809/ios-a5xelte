@@ -15,9 +15,10 @@ was then restored from the pulled checkpoint with hash verification. The
 `mesa-ios` artifact is downloaded and SHA-verified, the XNU build succeeded
 with its Cortex-A53/no-LSE check, and the private iOS root build succeeded.
 ADTs and payloads were built, the USERDATA root/drop package was written, and
-`xnu-boot-3g.img` was flashed to BOOT with hash verification. No iOS runtime
-boot has been attempted yet. The pulled BOOT image is a Linux/Omarchy
-checkpoint, not Android stock; preserve it.
+`xnu-boot-3g.img` was flashed to BOOT with hash verification. The first runtime
+boot reached the Apple logo according to the user; lock screen/SpringBoard and
+runtime stability are still unverified. The pulled BOOT image is a
+Linux/Omarchy checkpoint, not Android stock; preserve it.
 
 ## Delta from herolte
 
