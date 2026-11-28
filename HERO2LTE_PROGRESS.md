@@ -350,3 +350,12 @@ until the user gives separate confirmation.
   `sweetfb_copythreads=0`. No log has been pulled from this boot yet. The
   unflashed `xnu-boot-nosync.img` (`sweetfb_nosync=1`) remains the next
   prepared test for the DECON line-counter sync path.
+- The user also asked to see the boot log on screen rather than only the early
+  `XNU MMU START` line. `a5fb_noconsole=1` (patch `0067`) mutes the on-screen
+  console from the first GUI swap; removing it keeps kernel text over the GUI.
+- Built `xnu-boot-nosync-console.img`, SHA-256
+  `d3afb3f4ee631d86ee5d4a62545ea3f9a28abb0477d25e07f124318b8561c9aa`, from
+  the original 3 GiB cmdline with `a5fb_noconsole=1` replaced by
+  `sweetfb_nosync=1` (still 600 characters, so `glsb3=1` and
+  `herocap=coreduetd:20` are retained). This combines the DECON-sync test with
+  a visible on-screen kernel console. Not flashed yet.
