@@ -395,4 +395,11 @@ until the user gives separate confirmation.
   - `xnu-boot-hz30-console.img`, SHA-256
     `b358b669d1d9efb5514e8db29b1e04222a72ea6db591e4ee5dcaf9b5d426595d`.
   These are the preferred next candidates; the earlier muted variants remain
-  local and unflashed. None of these four images has been written to BOOT.
+  local and unflashed.
+- The user chose the lower-clock candidate and the handset was in TWRP.
+  `xnu-boot-lowclk-console.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `06a64eaf6ca8c2e9ef9447c1917df50ba58c77b261ca0f4b2068ca8622733424`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  The 30 Hz candidate remains unflashed. No reboot/runtime test has been done
+  after this flash yet.
