@@ -12,9 +12,10 @@ addresses, framebuffer base, partition links and touch/power GPIO from the
 table below. The stage-0 probe was flashed to BOOT only, produced visible text
 and a countdown back to TWRP, and all S-Boot handoff values are recorded; BOOT
 was then restored from the pulled checkpoint with hash verification. The
-`mesa-ios` artifact is downloaded and SHA-verified; the XNU build is still
-running. The pulled BOOT image is a Linux/Omarchy checkpoint, not Android
-stock; preserve it.
+`mesa-ios` artifact is downloaded and SHA-verified, and the XNU build succeeded
+with its Cortex-A53/no-LSE check. The private iOS root build is still running.
+The pulled BOOT image is a Linux/Omarchy checkpoint, not Android stock;
+preserve it.
 
 ## Delta from herolte
 
@@ -62,7 +63,8 @@ Local validation: the loader builds with `aarch64-linux-gnu-gcc`, the ADT
 generator compiles/parses with a donor, and the stage-0 probe has been flashed
 to BOOT only and photographed. All probe values are recorded in
 `HERO2LTE_PROGRESS.md`. The `mesa-ios` CI artifact was downloaded and
-SHA-verified. No payload boot and no iOS runtime test yet.
+SHA-verified, and `kernel.development.herolte` was built by CI and copied to
+`xnu/out/`. No payload boot and no iOS runtime test yet.
 
 ## Verification checklist before flashing XNU
 

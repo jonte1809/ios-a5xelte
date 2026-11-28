@@ -178,3 +178,20 @@ until the user gives separate confirmation.
 - Started `ios-root` run `46163378010` (`iPhone10,3`, iOS `16.7.16`, 20,480 MiB
   HFSX). The earlier push also started duplicate run `46163368681`; that
   duplicate was cancelled. No device write.
+
+## 2026-11-28 — XNU build succeeded
+
+- Run `46162321999` completed successfully in 15m5s. Build, packaging, KDK
+  library inspection, artifact upload and the `Check Cortex-A53 compatibility
+  (no ARMv8.1 LSE atomics)` step all passed. Only the Node.js 20 deprecation
+  annotation was reported.
+- Downloaded both artifacts into gitignored `artifacts/`:
+  `xnu-kernel-macos-15-intel` (62,776,590 B compressed) and
+  `xnu-buildtree-macos-15-intel` (23,510,598 B compressed).
+- `kernel.development.herolte` is a Mach-O 64-bit arm64 executable
+  (17,356,976 B), SHA-256
+  `714cedc6b7bc9a79c0183a5389764bb4b21523c4af567df3d5d4036bff2d7910`;
+  the artifact's `SHA256SUMS` verifies. Copied to gitignored
+  `xnu/out/kernel.development.herolte` for `mkpayload.py`.
+- The build tree tgz is kept for local single-file compile replay. No payload,
+  ADT donor/root image or device write has been produced yet.
