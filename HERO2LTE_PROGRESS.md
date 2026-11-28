@@ -424,5 +424,11 @@ until the user gives separate confirmation.
   `8b278358cdc52deaed727764beb2638a413cbcf332d0f7bfc02c01b854e1f549`: both
   `herogpu_mhz` and `herocpu_mhz` removed (bootloader defaults: 260 MHz GPU,
   936 MHz CPU), 60 Hz, console enabled (550 characters). This is the fallback
-  if removing only the GPU clock leaves the top-band artifacts. Not flashed
-  yet.
+  if removing only the GPU clock leaves the top-band artifacts.
+- The user chose the GPU-default candidate and returned the handset to TWRP.
+  `xnu-boot-gpudefault-console.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `543530eb41b6213777082c9bd1620dd71109c15132ac09302c68690c09547bcb`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  The all-default fallback remains unflashed. No reboot/runtime test has been
+  done after this flash yet.
