@@ -8,7 +8,7 @@
  
  #define FG_HSI2C_PA     0x13650000u
  #define FG_PINS_PA      0x136d0000u     /* GPI0 +0x00, GPD0 +0x20, GPD1 +0x40 */
-@@ -207,6 +208,118 @@
+@@ -207,6 +208,122 @@
  	return ok;
  }
  
@@ -31,6 +31,7 @@
 +#define CHG_CNFG_09     0xc0u
 +#define CHG_WDTEN       0x10u
 +#define CHG_WDTCLR      0x01u
++#define CHG_KICK_MAX_C  600     /* 60.0 C, battery thermistor tenths */
 +
 +static bool
 +chg_byte(uint8_t reg, uint8_t *value)
@@ -84,8 +85,10 @@
 +		return -1;              /* fall back to the gauge's current */
 +	}
 +	extern volatile int herolte_fg_temp_dc;         /* tenths of a degree, -10000 until read */
++	int temp_dc = herolte_fg_temp_dc;
 +	static unsigned polls;
-+	bool cool = herolte_fg_temp_dc > -10000 ? herolte_fg_temp_dc < 600 : polls++ < 5;
++	/* The gauge is read just before this, so the thermistor is fresh. */
++	bool cool = temp_dc > -10000 ? temp_dc < CHG_KICK_MAX_C : polls++ < 5;
 +	bool kicked = false;
 +	if (kick && (c0 & CHG_WDTEN) && cool) {
 +		kicked = chg_write(CHG_CNFG_06, (uint8_t)(c6 | CHG_WDTCLR));
@@ -112,11 +115,12 @@
 +	static unsigned logged;
 +	static uint8_t last_d1 = 0xff, last_c0 = 0xff, last_d0 = 0xff;
 +	if (logged++ % 10 == 0 || d1 != last_d1 || c0 != last_c0 || d0 != last_d0) {
-+		printf("HEROLTE CHG: in=%u dtls=%#x bat=%u cnfg00=%#x cnfg02=%#x cnfg06=%#x cnfg09=%#x | %s%s\n",
-+		    (d0 >> 5) & 3u, dtls, (d1 >> 4) & 7u, c0, c2, c6, c9,
++		printf("HEROLTE CHG: in=%u dtls=%#x bat=%u byp=%#x cnfg00=%#x cnfg02=%#x cnfg06=%#x cnfg09=%#x | %s%s (battery %d dC)\n",
++		    (d0 >> 5) & 3u, dtls, (d1 >> 4) & 7u, d2 & 0x0fu, c0, c2, c6, c9,
 +		    !(c0 & CHG_WDTEN) ? "watchdog off" : kicked ? "watchdog cleared" :
 +		    kick ? "watchdog NOT cleared" : "read only",
-+		    *charging ? ", charging" : *full ? ", full" : *external ? ", cable, not charging" : ", no cable");
++		    *charging ? ", charging" : *full ? ", full" : *external ? ", cable, not charging" : ", no cable",
++		    temp_dc);
 +	}
 +	last_d1 = d1;
 +	last_c0 = c0;
