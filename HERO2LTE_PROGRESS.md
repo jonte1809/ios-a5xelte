@@ -430,5 +430,11 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `543530eb41b6213777082c9bd1620dd71109c15132ac09302c68690c09547bcb`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  The all-default fallback remains unflashed. No reboot/runtime test has been
-  done after this flash yet.
+  The all-default fallback remains unflashed.
+- User follow-up after reboot: with `herogpu_mhz` removed (bootloader's
+  260 MHz GPU) and `herocpu_mhz=1976`, at 60 Hz, the artifacts are **gone /
+  clean**. This is the first visually clean runtime result. The remaining
+  status-bar corruption from the 338 MHz GPU boot was therefore caused by the
+  GPU clock step above the bootloader default. Current BOOT is
+  `xnu-boot-gpudefault-console.img`; USERDATA remains the original root/drop
+  write.
