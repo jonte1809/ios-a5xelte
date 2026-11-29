@@ -905,3 +905,7 @@ until the user gives separate confirmation.
   present but unchanged**, so the widget cap is a boot-time improvement, not a
   display fix. This makes `herowidgetcap=10` the preferred setting. The A/B was
   boot-arg-only: same kernel, ADT, loader and USERDATA as the 96 s baseline.
+  Confirming this boot with a read-only log pull (embedded cmdline and
+  `HEROLTE CAP: ... limited to 10%` lines) was deferred by the user to the next
+  session; the handset was disconnected at stop. No further device action is
+  pending until then.
