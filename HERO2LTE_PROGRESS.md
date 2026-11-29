@@ -929,3 +929,34 @@ until the user gives separate confirmation.
   At the verified 5 s cadence that is about 45 s less CPU contention, the same
   direction as the user's 96 s → 60-80 s stopwatch result. This is a proxy for
   first-stable-UI, not a replacement for the user's measurement.
+
+## 2026-11-30 — top-band artifact: 390 MHz GPU A/B candidate
+
+- Read-only artifact review concluded the remaining top band is **not** a VGR0
+  scaling artifact: with `herovgr=0` the runtime has exactly one
+  `HEROLTE VGR0 PRESENT: herovgr=0; scaling stays on the GPU` line
+  (`boot-widgetcap10.txt:1590`), so VGR0 is never entered and `hfb_idma` stays on
+  G1. DECON scanout is healthy (`:2096` 12 frames/200 ms, period 16598 us,
+  reading 11302 us, top line 2560; `:2137` similar at 30 s), so the remaining
+  hypothesis is the GPU/Mali render plus CPU-to-panel copy overlapping the
+  panel read at the top of the framebuffer. Previous clock history still fits:
+  650 MHz caused widespread corruption, 338 MHz left only the top band, and
+  `herovgr=0` reduced it further.
+- User chose to test the next accepted GPU clock step rather than only compare
+  logs. Patch `0267` accepts 338/390/419/546/600/650 MHz. Built a boot-arg-only
+  candidate changing `herogpu_mhz=338` to `herogpu_mhz=390` (same length, so the
+  cmdline stays 601 characters). `herowidgetcap=10`, `herovgr=0`, `notefe_bl=1`,
+  60 Hz, console, CPU 1976 MHz, all eight CPUs and every root/security/watchdog
+  argument are unchanged. Same verified kernel, ADT, loader and stock BOOT.
+- Byte comparison against `payload-widgetcap10.bin`: only 2 bytes differ
+  (`0x29f..0x2a0`, the two clock digits), all inside the cmdline region.
+  Payload `payload-widgetcap-gpu390.bin` SHA-256
+  `906410899e5f0fa327587791e3a817b16069b83b7a2b85d646fc8c90d4d27d09`;
+  `xnu-boot-widgetcap-gpu390.img` SHA-256
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`
+  (17,971,216 bytes), packed with `--partition-size 41943040`.
+- Not flashed and not boot-tested. Current flashed BOOT is still
+  `xnu-boot-widgetcap10.img` SHA-256
+  `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`.
+  A BOOT write needs explicit approval and a reboot needs separate approval.
+  Fallback is that current image; `boot-stock.img` remains untouched.
