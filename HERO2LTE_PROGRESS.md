@@ -750,4 +750,35 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `195ea5542c1d33e169a1928111ce9c5a88eb5fac3536a57effca90b9ddcd44c2`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime result has been recorded after this flash yet.
+- User follow-up after reboot at 338 MHz: compared with the 260 MHz
+  `herovgr=0` image, the top status-bar artifacts are **still reduced** (no
+  regression), brightness and charging/cable detection **both still work**, and
+  the UI feels **slightly faster**. This makes 338 MHz the preferred GPU clock
+  on the current runtime: it gives a small speed gain without returning the
+  old widespread corruption from 650 MHz. The explicit `herobrightmin=64` is
+  unnecessary because 64 is the compiled default; brightness remains verified.
+
+## 2026-11-29 — boot optimization survey: kernel-init findings
+
+- Kernel-init report was read-only; no source, build, CI or device change was
+  made. In the current log (`boot-brightness-vgr0.txt`) the blocking pre-launchd
+  path is short: CPU/watchdog registration, UFS takeover/wake/TUR retries,
+  partition lookup, BSD root, HFS journal replay/root mount, network stand-in,
+  then `exec launchd` (`:79-201`). The many `timer test`, touch, GPU, DECON,
+  persistent-log, `TOP 5s` and frame-copy messages are detached/steady-state
+  telemetry, not boot waits. Charger 5 s polling is also steady-state and
+  required for fast detection.
+- The real variable-cost items are UFS setup and HFS journal replay. `ufswait=1`
+  is the only proposed functional boot-arg knob, but it affects UFS waits only
+  after `su.ready`, so it would not change the early W-LUN TUR failures. It is
+  unmeasured and may add latency; do not append it to the current 605-char
+  GPU-candidate line without first removing redundant args.
+- Safest next kernel experiment, if boot speed is still being pursued: a
+  high-number, host-only timing patch (`0348`) that brackets
+  `herolte_ufs_rootdev()`, `vfs_mountroot()` and optionally the UFS substeps with
+  `mach_absolute_time()` deltas printed as raw cycles (`CNTFRQ=0` from S-Boot).
+  It would change no driver behavior, no display/charger path and no cmdline.
+  It has not been written or built.
+- Do not disable `herotouch`, `herowifi`, `herodrop`, `herogpu`, `sweettop`,
+  `herolog`, console, watchdog, root/security or display args as a generic
+  "boot optimization"; those remove working features or only remove telemetry.

@@ -102,7 +102,8 @@ a5fb_keep_on=1 a5fb_perf=1 a5fb_hz=60 sweetfb_native=1 sweetfb_scale=1 \
 sweetfb_lw=750 sweetfb_lh=1334 sweetfb_gpu=1 cpus=8 herogl=1 sweettop=1 \
 vm_compression_limit=98304 vm_compressor=2 \
 heronoexec=vmd,searchd,ReportCrash,aggregated,analyticsd,cloudd,homed,driverkitd \
-glsb3=1 herocpu_mhz=1976 herosb=1 herocap=coreduetd:20"
+glsb3=1 herocpu_mhz=1976 herosb=1 herocap=coreduetd:20 notefe_bl=1 herovgr=0 \
+herogpu_mhz=338"
 
 python3 tools/mkpayload.py kernel.development.herolte hero2lte-3g.adt payload.bin \
   --cmdline "$CMDLINE"
@@ -111,13 +112,17 @@ python3 tools/mkpayload.py kernel.development.herolte hero2lte-3g.adt payload.bi
 Keep `-noprogress`: a line without it panicked early on the flat S7. The
 upstream line with `sweetsample=-` is 614 characters; `mkpayload.py` silently
 truncates at 607, so the Edge command omits that optional process-sampler
-switch. This value is 567 characters.
+switch. This value is 605 characters. `herobrightmin=64` is omitted because 64
+is the compiled default in patch `0347`; brightness is unchanged.
 
-This is the visually clean 60 Hz line. Do not re-add `herogpu_mhz=650` or
-`herogpu_mhz=338`: both produced display artifacts on the Edge, with 338 MHz
-leaving corruption only in the status-bar band. Leaving `herogpu_mhz` out keeps
-the bootloader's 260 MHz GPU. The 2288 MHz CPU setting was not retested with
-the clean GPU clock; 1976 MHz is the verified value.
+This is the current preferred 60 Hz line. Keep `herovgr=0`: it leaves scaling on
+the GPU and reduced the top status-bar artifacts. `herogpu_mhz=338` was tested
+with `herovgr=0` and is slightly faster than leaving the GPU at the bootloader's
+260 MHz, with no artifact regression; brightness and fast charging still work.
+Do not re-add `herogpu_mhz=650`, which caused widespread corruption. Without
+`herovgr=0`, 338 MHz left the top-band artifacts, so the two arguments should be
+kept together. The 2288 MHz CPU setting was not retested with this GPU clock;
+1976 MHz is the verified value.
 
 Charger state is read from the MAX77854 charger slave `0x69` by patch `0346`.
 HEROLTE battery/charger polling is every 5 s, so cable and charging changes
