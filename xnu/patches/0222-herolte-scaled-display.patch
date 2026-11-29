@@ -6,7 +6,7 @@ index e18602c..82c2f7b 100644
  	uint32_t      fWidth, fHeight, fRowBytes;
  	uint32_t      fLogicalW, fLogicalH;     /* size reported to userland */
  	int32_t       fOffX, fOffY;             /* logical origin of the panel */
-+	bool          fScaled;                  /* sweetfb_scale: logical canvas scaled to panel */
++	bool          fScaled;                  /* sweetfb_scale: logical = 2/3 panel, x1.5 */
  	uintptr_t     fPixels;          /* kernel mapping of the panel memory */
  	IOMemoryMap  *fMap;
  	SweetSurface *fSurface;         /* the panel memory as an IOSurface */
@@ -23,8 +23,8 @@ index e18602c..82c2f7b 100644
  		fLogicalW = SWEET_FB_LOGICAL_W;
  		fLogicalH = SWEET_FB_LOGICAL_H;
  	}
-+	/* Experimental: the CPU renderer (no GPU) draws a smaller logical canvas
-+	 * and present() scales it to the panel with nearest neighbour. */
++	/* Experimental: the CPU renderer (no GPU) draws 960x1706, 2.25x fewer
++	 * pixels than the panel, and present() scales x1.5 (nearest). */
 +	int scale = 0;
 +	PE_parse_boot_argn("sweetfb_scale", &scale, sizeof(scale));
 +	if (scale) {
@@ -58,7 +58,7 @@ index e18602c..82c2f7b 100644
  
 +/*
 + * sweetfb_scale: the logical rect (dx,dy,w,h) at src goes to panel pixels
-+ * at fWidth/fLogicalW and fHeight/fLogicalH, nearest neighbour. A panel row
++ * x1.5, nearest neighbour (two source pixels become three). A panel row
 + * whose source row equals the previous one is copied from it. Called only
 + * from present(), which the vsync timer serializes.
 + */

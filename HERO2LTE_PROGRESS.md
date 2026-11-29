@@ -1284,3 +1284,29 @@ touched.
   separate explicit BOOT-write approval and a separate reboot approval; the
   fallback remains `xnu-boot-widgetcap-gpu419.img` and the validated 390 MHz
   image.
+
+## 2026-11-29 — CI patch-context failure and fix
+
+- Pushed `topband-fix-router` at `8c74785` and dispatched XNU CI run
+  `46276080375` (`macos_version=13.5`, `MACHINE_CONFIG=HEROLTE`,
+  `KERNEL_CONFIG=DEVELOPMENT`). It FAILED after ~19m at
+  `bsd/dev/herolte_gpu.c:363/364`: `use of undeclared identifier
+  'hg_run_quiet'`.
+- The build log shows dxb silently skipped `0235-herolte-gpu-present.patch`
+  (`SweetFramebuffer.cpp:125`), then `0236`, `0237`, `0239` and later dependent
+  patches. Cause: the first `0222` edit changed the exact `fScaled` declaration
+  comment and nearby comments that `0235`/`0236` use as patch context. This was
+  not a GPU-scaling compile failure; it was a patch-series context regression.
+- Fixed by restoring the original context lines verbatim in `0222` and keeping
+  only the arithmetic changes inside `scaledCopy()` (plus the zero-size guard).
+  The now-inaccurate "x1.5" header comment is deliberately retained because it
+  is later-patch context; the in-function comment documents the actual sizes.
+- Added a real host patch-order replay: dxb `6639065` plus xnu tag
+  `xnu-8796.141.3`, with all `xnu/patches` files copied into `dxb/patches` and
+  applied in build.sh order. `0235`, `0236` and `0239` now apply;
+  `static bool hg_run_quiet` is present at `herolte_gpu.c:366`. Remaining
+  skips are the known/intentional ones (`0031`, `0041`, `0276`, `0342`, `0343`,
+  `0344`, and dxb's own `iobuffermemd_monterey`, `skywalk_sonoma`,
+  `syntax_checker_sonoma`, `TrustCache`), not this change.
+- Re-dispatching CI. No device write, reboot, USERDATA write or flashable ZIP
+  was performed.
