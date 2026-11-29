@@ -1375,3 +1375,7 @@ touched.
   Device `/tmp` files were removed. No reboot was issued; USERDATA, EFS, modem,
   persist, RECOVERY and the bootloader were untouched. Awaiting separate reboot
   approval before leaving TWRP.
+- The user gave a separate explicit reboot approval. At
+  2026-11-29T16:38:05Z, with the handset still reporting `recovery`, only
+  `adb reboot` was issued. No further writes were made. Awaiting the user's
+  runtime observation before drawing any conclusion about the tick fix.
