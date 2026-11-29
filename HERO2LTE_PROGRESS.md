@@ -1323,3 +1323,10 @@ touched.
   sample a different frame than the one visible on the panel; no screenshot
   file or simultaneous camera capture was pulled for host analysis. No device
   or BOOT action was taken.
+- User then explicitly confirmed that the screenshot did not contain the band
+  while the physical phone did. This is the strongest no-flash discriminator so
+  far: the artifact is not in the iOS screenshot/composited output, so the
+  likely origin is after composition — XNU present/copy to panel, DECON/DSIM
+  scanout, or the panel itself. It still does not distinguish those paths and
+  is a user observation, not a host frame capture. It makes a source-only /
+  CoreAnimation-only explanation much less likely. No device action was taken.
