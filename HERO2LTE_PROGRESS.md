@@ -578,3 +578,35 @@ until the user gives separate confirmation.
   the remaining corruption is mainly a strip near the status bar / top of the
   screen, not whole-screen speckles, scroll tearing or brightness-dependent
   changes.
+
+## 2026-11-29 — top-band artifact isolation: VGR0 boot-arg candidate
+
+- A read-only source/log review was done after the user's correction. It did not
+  change source, build images or touch the device. Prior runtime tests recorded
+  here showed no artifact change from `herofb2=0`, `sweetfb_gpu=0`,
+  `sweetfb_copythreads=0` or `sweetfb_nosync=1`. The remaining top/status-bar
+  band is therefore still unexplained. A plausible hypothesis, not a confirmed
+  cause, is a scanout/copy handoff at the start of the panel read or the
+  VGR0→G1 mux handoff in `0338`; patch `0298` itself documents that a copy
+  overrun would corrupt only the top of the next read. The old boot logs predate
+  the current brightness image, so they cannot prove the current cause.
+- Built a host-only, boot-arg-only diagnostic candidate from the current
+  verified kernel (`d0a2910532b06e1fdfbe563ef20f4b9d3638012228715324ece30e69645ec7b1`)
+  and the current 596-character brightness command line plus `herovgr=0`.
+  `0338` then keeps scaling on the GPU instead of VGR0. This preserves the
+  working brightness and charger code, 60 Hz, console, GPU-default clock and
+  CPU 1976 MHz; it does not reintroduce `0342`/`0343`/`0344`, 30 Hz or
+  `herogpu_mhz`.
+- The embedded command line was read back from the payload and is exactly 606
+  characters, one below the 607-character truncation limit. It contains exactly
+  one `herovgr=0`. `payload-brightness-vgr0.bin` SHA-256 is
+  `96f03fc2746479665f233dc27d21d6d8649c463e6134e47e02a137b795ec1c63`;
+  `xnu-boot-brightness-vgr0.img` SHA-256 is
+  `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`
+  (17,971,216 bytes). The current flashed brightness BOOT
+  `xnu-boot-brightness-console.img` was not overwritten and remains SHA-256
+  `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77`.
+- `adb get-state` reported no device attached when the candidate was built, so
+  it has **not** been flashed or boot-tested. Device write requires explicit
+  approval. If tested, the expected kernel log line is
+  `HEROLTE VGR0 PRESENT: herovgr=0; scaling stays on the GPU`.
