@@ -1251,3 +1251,10 @@ touched.
   hypothesis, not a host-verified diagnosis; no display timings, DSIM init or
   panel identity were changed in this 419 MHz BOOT. It remains a separate
   observation from the boot-time GPU clock change.
+- Clarification from the same 419 MHz boot: widgets are no longer white; they
+  render normally. The top status-bar band is unchanged from 390 MHz. This is
+  **not** a controlled GPU-clock A/B: the all-white widget report came from the
+  first boot after a fresh USERDATA write, while this report is after an extra
+  reboot. Cache warm-up or widget snapshot completion could explain the change,
+  so 419 MHz must not be credited with fixing widgets. The 390 MHz fallback
+  image is unchanged.
