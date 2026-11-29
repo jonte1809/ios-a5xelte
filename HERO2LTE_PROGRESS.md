@@ -1379,3 +1379,9 @@ touched.
   2026-11-29T16:38:05Z, with the handset still reporting `recovery`, only
   `adb reboot` was issued. No further writes were made. Awaiting the user's
   runtime observation before drawing any conclusion about the tick fix.
+- User runtime report after the tick fix reboot: the top band is "unchanged".
+  No improvement was observed, so `sweetfb_tick=1` is rejected as a top-band fix.
+  No full-screen corruption was reported, but the user did not explicitly
+  re-confirm widgets/charging/brightness/60 Hz in that message. No further
+  device action was taken; rollback to the plain 546 MHz BOOT remains available
+  with separate BOOT-write and reboot approvals.
