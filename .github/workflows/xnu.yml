@@ -10,7 +10,7 @@ on:
         description: RELEASE / DEVELOPMENT / DEBUG
         default: DEVELOPMENT
       machine_config:
-        description: xnu MACHINE_CONFIG (HEROLTE = Galaxy S7, A5XELTE, SWEET)
+        description: xnu MACHINE_CONFIG (HEROLTE = Galaxy S7 / S7 Edge, A5XELTE, SWEET)
         default: HEROLTE
       keep_going:
         description: make -k (collect all compile errors in one run)
@@ -19,7 +19,7 @@ on:
         description: GitHub runner image (empty = macos-15-intel)
         default: ""
   push:
-    branches: [main, herolte, codex/a5xelte-bringup, herolte-ios18]
+    branches: [main, herolte, codex/a5xelte-bringup, herolte-ios18, hero2lte-ios18]
     paths:
       - "xnu/patches/**"
       - "xnu/patches-11215/**"
@@ -32,9 +32,11 @@ concurrency:
 env:
   DXB_REPO: https://github.com/blacktop/darwin-xnu-build
   DXB_SHA: 663906528d1cd5ea8fde7de6f16de73db9511549
-  # herolte-ios18: xnu-11215 (macOS 15.3, iOS 18); everything else xnu-8796 (13.5, iOS 16)
-  MACOS_VERSION: ${{ inputs.macos_version || (github.ref_name == 'herolte-ios18' && '15.3' || '13.5') }}
+  # herolte-ios18 / hero2lte-ios18: xnu-11215 (macOS 15.3, iOS 18); everything else xnu-8796 (13.5, iOS 16)
+  MACOS_VERSION: ${{ inputs.macos_version || ((github.ref_name == 'herolte-ios18' || github.ref_name == 'hero2lte-ios18') && '15.3' || '13.5') }}
   KERNEL_CONFIG: ${{ inputs.kernel_config || 'DEVELOPMENT' }}
+  # Both Edge and flat S7 build as HEROLTE: the 8890 drivers key on ARM64_BOARD_CONFIG_HEROLTE.
+  # The Edge is selected by the ADT (mkadt_hero2lte.py, samsung,hero2lte).
   MACHINE_CONFIG: ${{ inputs.machine_config || 'HEROLTE' }}
 
 jobs:

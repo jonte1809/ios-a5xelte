@@ -1,0 +1,18 @@
+HERO2LTE: 3600 mAh battery design capacity (SM-G935F EB-BG935ABE)
+
+The inherited 9061 herolte battery patch uses the flat S7's 3000 mAh
+EB-BG930ABE. The Edge's EB-BG935ABE is 3600 mAh; without this the fuel
+gauge's percentage and AppleRawCurrentCapacity are scaled against the
+wrong design capacity. Applied after 9061: only the constant changes.
+---
+--- a/iokit/SweetBattery.cpp
++++ b/iokit/SweetBattery.cpp
+@@ -14,7 +14,7 @@
+ #if defined(ARM64_BOARD_CONFIG_HEROLTE)
+ /* bsd/dev/herolte_battery.c: MAX77854 fuel gauge, read-only. */
+ extern "C" int herolte_fg_init(void);
+ extern "C" int herolte_fg_read(unsigned *percent, unsigned *mv, int *ma,
+     unsigned *rem_mah, unsigned *full_mah);
+-#define BATTERY_DESIGN_MAH 3000u        /* SM-G930F EB-BG930ABE */
++#define BATTERY_DESIGN_MAH 3600u        /* SM-G935F EB-BG935ABE (hero2lte) */
+ #else
