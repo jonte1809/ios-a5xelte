@@ -1042,3 +1042,11 @@ until the user gives separate confirmation.
   cap raise. This may restore the red/fallback status bar and remove wallpaper
   injection or 60 fps animation caps, so it is an isolation test, not a
   proposed final runtime.
+- The user approved the BOOT write and the handset was in TWRP. Before the
+  write, BOOT read back as the current 390 MHz image SHA-256
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+  `xnu-boot-widgetcap-gpu390-herosb0.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `9467218a9720bbfe2ff87edd4c859a80d258cd9c3665b2323e41900da11f6361`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot or runtime result has been recorded yet.
