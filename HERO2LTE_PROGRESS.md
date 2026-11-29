@@ -1314,3 +1314,12 @@ touched.
   combination produced a screenshot. No screenshot artifact was captured, and
   no host/device action was taken for this; use a second phone camera/video as
   the no-flash fallback unless a working screenshot path is added later.
+- User later obtained a screenshot by an unspecified method and reports that it
+  does not contain the top band. If the screenshot was captured while the band
+  was visibly artifacting on the physical panel, this points away from
+  CoreAnimation/backboardd/source-surface rendering and toward the post-capture
+  path: XNU present/copy to panel, DECON/DSIM scanout, or the physical panel.
+  This is not conclusive by itself because iOS screenshots may re-render or
+  sample a different frame than the one visible on the panel; no screenshot
+  file or simultaneous camera capture was pulled for host analysis. No device
+  or BOOT action was taken.
