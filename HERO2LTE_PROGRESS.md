@@ -1090,4 +1090,12 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `29fcdf2f5a70d061aab31758452351438d082695b9cd1aaa81c385ea919335f9`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot or runtime result has been recorded yet.
+- User follow-up after reboot with `glsb3=0`: the top status-bar band is
+  **the same as with glsb3=1**. Removing the injected CoreAnimation small
+  shadow-blur shader caused **no obvious UI appearance change**, and
+  brightness, charging and 60 Hz smoothness **all still work**. Together with
+  the `herosb=0` result, this rules out both host-arg-controlled status-bar/UI
+  composition hooks as causes. `glsb3=1` and `herosb=1` remain preferred in the
+  final runtime because they are the validated settings; neither explains the
+  remaining band. Restore target remains `xnu-boot-widgetcap-gpu390.img`
+  SHA-256 `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
