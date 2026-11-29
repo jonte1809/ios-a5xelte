@@ -323,7 +323,7 @@ new file mode 100644
 index 0000000..a6f6210
 --- /dev/null
 +++ b/osfmk/arm64/hakios_ram_banks.h
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,135 @@
 +/* Shared loader/VM model for discontinuous physical RAM.
 + * Only firmware-claimed, reservation-filtered ranges may be added here.
 + * Bank order defines compact metadata indices; physical addresses need not be ordered.
@@ -354,7 +354,6 @@ index 0000000..a6f6210
 +uint64_t hakios_ram_pmap_index(uint64_t address);
 +uint64_t hakios_ram_pmap_pa(uint64_t index);
 +void hakios_ram_set_vm_first_page(uint64_t ppnum);
-+int hakios_ram_vm_page_enabled(void);
 +int hakios_ram_vm_page_enabled(void);
 +uint64_t hakios_ram_vm_page_pa(uint64_t index);
 +#endif
@@ -465,7 +464,7 @@ new file mode 100644
 index 0000000..60b050c
 --- /dev/null
 +++ b/osfmk/arm64/hakios_ram_banks.inc
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,113 @@
 +/* Included by arm_vm_init.c after its physical-window globals.
 + * boot_args retains the primary contiguous bootstrap window. Only the explicit,
 + * opt-in DT bank list contributes extra pages; gaps never enlarge that window.
@@ -498,12 +497,6 @@ index 0000000..60b050c
 +{
 +    if (hakios_managed_ram.count > 1)
 +        hakios_vm_first_ram_index = hakios_ram_pmap_index(ppnum << PAGE_SHIFT);
-+}
-+
-+int
-+hakios_ram_vm_page_enabled(void)
-+{
-+    return hakios_managed_ram.count > 1;
 +}
 +
 +int
