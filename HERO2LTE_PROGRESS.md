@@ -1356,5 +1356,10 @@ touched.
   Temporary files under `/tmp` on the device were removed. No reboot was
   issued; USERDATA, EFS, modem, persist, RECOVERY and the bootloader were not
   written. No flashable ZIP was created.
-- Runtime validation is still pending. Fallbacks remain the approved 419 MHz
-  image `xnu-boot-widgetcap-gpu419.img` and the validated 390 MHz image.
+- Runtime validation was still pending immediately after the BOOT write.
+- The user then gave a separate explicit reboot approval. At
+  2026-11-29T15:45:08Z, with the handset still reporting `recovery`, only
+  `adb reboot` was issued. No further device writes were made. Awaiting the
+  user's runtime observation before drawing any conclusion about the top band.
+  Fallbacks remain the approved 419 MHz image
+  `xnu-boot-widgetcap-gpu419.img` and the validated 390 MHz image.
