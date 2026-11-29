@@ -1301,3 +1301,7 @@ touched.
   2026-11-29T15:56:43Z, with the handset still reporting `recovery`, only
   `adb reboot` was issued. No further writes were made. Awaiting the user's
   runtime observation before drawing any conclusion about 546 MHz.
+- User runtime report after the 546 MHz reboot: "looks perfect". This is a user
+  observation, not a host log. The message did not explicitly separate Home
+  Screen, widget, charging/brightness/60 Hz, or top status-band status, so
+  those must not be inferred from this one phrase.
