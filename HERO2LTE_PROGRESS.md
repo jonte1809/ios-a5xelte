@@ -1058,3 +1058,28 @@ until the user gives separate confirmation.
   `herosb=1` still preferred for smoothness. Restore target remains
   `xnu-boot-widgetcap-gpu390.img` SHA-256
   `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+
+## 2026-11-30 — glsb3=0 shadow-blur A/B candidate (host-only)
+
+- Because `herosb=0` left the top band unchanged, the user chose the remaining
+  boot-arg diagnostic. Built from the preferred 390 MHz / `herosb=1` runtime by
+  replacing `glsb3=1` with `glsb3=0`; the embedded cmdline stays exactly 601
+  characters. GPU 390 MHz, CPU 1976 MHz, eight CPUs, `herowidgetcap=10`,
+  `herovgr=0`, `herosb=1`, `notefe_bl=1`, 60 Hz and console are unchanged.
+- Byte comparison against `payload-widgetcap-gpu390.bin`: exactly one byte
+  differs (`0x24f`, the final digit of `glsb3`). Payload
+  `payload-widgetcap-gpu390-glsb30.bin` SHA-256
+  `7bde55b2342e4f6470f5da8cae2dbee0d37a051159c93edbec2207f5aee1ef15`;
+  `xnu-boot-widgetcap-gpu390-glsb30.img` SHA-256
+  `29fcdf2f5a70d061aab31758452351438d082695b9cd1aaa81c385ea919335f9`
+  (17,971,216 bytes), packed from the preserved stock checkpoint with
+  `--partition-size 41943040`.
+- Not flashed and not boot-tested. The handset currently still contains the
+  `herosb=0` diagnostic BOOT SHA-256
+  `9467218a9720bbfe2ff87edd4c859a80d258cd9c3665b2323e41900da11f6361`, but the
+  restore/fallback target remains `xnu-boot-widgetcap-gpu390.img` SHA-256
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+  A BOOT write needs explicit approval and a reboot needs separate approval.
+  Expected diagnostic effect: CoreAnimation function 40 is left unsupported, so
+  whatever uses that small four-sample shadow blur is not drawn. This is an
+  isolation test, not a proposed final runtime.
