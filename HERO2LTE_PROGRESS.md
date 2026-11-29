@@ -862,3 +862,32 @@ until the user gives separate confirmation.
   sleeps 60 s and its migration took 166 s, but it is not in the hard UI path;
   do not shorten it without a controlled A/B. Any USERDATA/root/drop change for
   such an A/B needs separate explicit approval.
+
+## 2026-11-29 — widget-cap 10% A/B candidate (host-only)
+
+- Based on the CPU-contention finding, built a boot-arg-only candidate that
+  replaces the inert `herocap=coreduetd:20` with `herowidgetcap=10`. Patch `0324`
+  accepts `herowidgetcap=N` (percent of one core, default 30, 0 off), so this
+  lowers the WidgetKit cap from 30% to 10% without adding any new parser or
+  kernel change. Rationale: several widgets are shown near 60% each during the
+  slow window; freeing CPU should help SpringBoard, but this is a hypothesis,
+  not a measured speedup. Widgets may render more slowly afterwards.
+- Same verified kernel (`d0a29105…`), same ADT (`4a64a40e…`), same loader
+  (`6d7290bf…`) and same preserved stock BOOT (`2b56e0b0…`) as the current
+  runtime. Embedded cmdline is 601 characters and keeps `herovgr=0`,
+  `herogpu_mhz=338`, `notefe_bl=1`, 60 Hz, console, CPU 1976 MHz, all eight CPUs
+  and every root/security/watchdog argument. `herobrightmin` remains absent
+  because 64 is the compiled default.
+- Byte comparison against `payload-brightness-gpu338-vgr0.bin`: only 53 bytes
+  differ, all inside the cmdline region (`0x26f..0x2a4`, within `0x48..0x2a7`).
+  Payload `payload-widgetcap10.bin` SHA-256
+  `e9c629b32cf93b3a376e0402a6328c593f7f16fe157fa3c237da336372192b2e`;
+  `xnu-boot-widgetcap10.img` SHA-256
+  `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`
+  (17,971,216 bytes), packed with `--partition-size 41943040`.
+- Not flashed and not boot-tested. Current flashed BOOT is still
+  `xnu-boot-brightness-gpu338-vgr0.img` SHA-256
+  `195ea5542c1d33e169a1928111ce9c5a88eb5fac3536a57effca90b9ddcd44c2`.
+  A BOOT write needs explicit approval, and a reboot needs separate approval.
+  Fallback after a bad result is that current image; `boot-stock.img` remains
+  untouched.
