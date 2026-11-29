@@ -1305,3 +1305,7 @@ touched.
   observation, not a host log. The message did not explicitly separate Home
   Screen, widget, charging/brightness/60 Hz, or top status-band status, so
   those must not be inferred from this one phrase.
+- User clarification: at 546 MHz the top band still artifacts while content is
+  moving, but does not artifact on a still picture. Therefore 546 MHz did not
+  remove the top-band problem; it only showed no new full-screen corruption.
+  This remains a user observation, not a host-verified frame analysis.
