@@ -975,3 +975,21 @@ until the user gives separate confirmation.
   clock/overlap hypothesis remains unproven for that band. Fallback remains
   `xnu-boot-widgetcap10.img` SHA-256
   `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`.
+- Runtime confirmation completed read-only: the handset was in TWRP with USB
+  attached, BOOT read back as `xnu-boot-widgetcap-gpu390.img` SHA-256
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`, and
+  `python3 tools/herolte-log-pull.py adb artifacts/ios-root/boot-widgetcap-gpu390.txt`
+  decoded flush #13 (417,837 bytes, 6,014 lines), SHA-256
+  `d4cb47830b5a66f134ca2612a62972be7de0fb8c1b0e8ec7739e3de9edbf9207`. The
+  `.txt` and `.bin` are gitignored. No partition was written.
+- Confirmed in that log: `:255` has the exact 601-character cmdline with one
+  `herogpu_mhz=390`, one `herowidgetcap=10`, one `herovgr=0` and no
+  `herobrightmin` or `herocap=`. `:773` shows `G3D_PLL` locked for 390 MHz and
+  `:778` measures `7842370 GPU cycles in 20108 us -> 390 MHz`, so the boot arg
+  really produced the intended clock. `:1583` is the single
+  `HEROLTE VGR0 PRESENT: herovgr=0; scaling stays on the GPU` line, and
+  `:1939-1940`, `:2609`, `:3038-3039`, `:3345-3346` and later lines show
+  `HEROLTE CAP: <widget> limited to 10% of a core: 0`. DECON remains unchanged
+  from the 338 MHz boot (`:1948` 13 frames/200 ms, period 16602 us, reading
+  11302 us, top line 2560; `:1987` similar at 30 s), confirming the higher clock
+  neither changes scanout timing nor fixes the top band.
