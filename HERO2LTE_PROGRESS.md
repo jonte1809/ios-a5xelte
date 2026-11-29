@@ -603,7 +603,7 @@ until the user gives separate confirmation.
   `96f03fc2746479665f233dc27d21d6d8649c463e6134e47e02a137b795ec1c63`;
   `xnu-boot-brightness-vgr0.img` SHA-256 is
   `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`
-  (17,971,216 bytes). The current flashed brightness BOOT
+  (17,971,216 bytes). The previously flashed brightness BOOT image file
   `xnu-boot-brightness-console.img` was not overwritten and remains SHA-256
   `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77`.
 - `adb get-state` reported no device attached when the candidate was built, so
@@ -617,4 +617,9 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime result has been recorded after this flash yet.
+- User follow-up after reboot with `herovgr=0`: the top status-bar artifacts are
+  **reduced** compared with the previous brightness image, and brightness and
+  charging/cable detection **both still work**. This makes VGR0 a contributing
+  factor, not the sole cause; the remaining top band is still open. This image
+  is now the current flashed BOOT, but no decision has yet been made about
+  keeping it long-term versus further isolation.
