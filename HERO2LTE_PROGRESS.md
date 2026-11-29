@@ -1385,3 +1385,79 @@ touched.
   re-confirm widgets/charging/brightness/60 Hz in that message. No further
   device action was taken; rollback to the plain 546 MHz BOOT remains available
   with separate BOOT-write and reboot approvals.
+
+## 2026-11-29 — host-only 650 MHz GPU diagnostic candidate
+
+- The user explicitly overrode the earlier "do not re-add 650 MHz" rule and asked
+  to see whether artifacts get worse at 650 MHz. They approved only a host-only
+  build at that point. Patch `0267-gpu-factory-rates-and-voltage.patch:35` maps
+  650 MHz to PLL `m=200, s=1` and `vdd_g3d=0x40` (700 mV). This rate previously
+  caused widespread screen corruption and is a risky/confounded diagnostic.
+- Built a gitignored `artifacts/gpu650/` candidate from the plain 546 MHz inputs:
+  kernel `d0a2910532b06e1fdfbe563ef20f4b9d3638012228715324ece30e69645ec7b1`,
+  ADT `4a64a40eb26d15ff94ec6d6bb5fcd934f1e6c6b61697cd38694da9cc1280749e`,
+  stock BOOT `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`,
+  and the same validated loader. The cmdline is 601 characters; only
+  `herogpu_mhz=546` became `herogpu_mhz=650`. It does **not** include the
+  rejected `sweetfb_tick=1` change.
+- Payload SHA-256 is `9b4243f20bcc6dc0429f1b75db52b06336cd067d1004a66053183b3722d18de0`;
+  BOOT SHA-256 is
+  `f79ff582ebcbe0ac36fdf16ea01151d374d9bd69e4aafb89fdc978417b67cb7d`
+  (17,971,216 bytes). The payload differs from the plain 546 MHz payload at
+  exactly three cmdline bytes (`546` -> `650`); `SHA256SUMS` passes, the
+  `SWEETXNU` payload is byte-identical at kernel-slot offset 16,384, and the
+  stock DTBH entry is preserved.
+- NOT boot-tested at packing time; no reboot, USERDATA write or flashable ZIP
+  was performed. Any test needs separate explicit reboot approval. Rollback
+  remains the plain 546 MHz BOOT
+  `50deb55bb33a51e15d58ed2f4a021b43e7cee3db175592165d00ca3ecb14a57e`.
+- The user then explicitly approved flashing this 650 MHz candidate. With the
+  handset in TWRP 3.7.0_9-AJ, `/data` unmounted, and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`, BOOT was
+  read back first and hashed to
+  `c6ba6fa6ce6da2d568362b44c8988f158f63c8d6af6689337445c9a26fd89c05`, matching
+  the current rejected tick candidate. Only BOOT was then written with
+  `artifacts/gpu650/xnu-boot-widgetcap-gpu650.img`; post-write readback hashed
+  to `f79ff582ebcbe0ac36fdf16ea01151d374d9bd69e4aafb89fdc978417b67cb7d` and
+  matched byte-for-byte. `sync` was issued; device and host `/tmp` files were
+  removed. No reboot was issued; USERDATA, EFS, modem, persist, RECOVERY and
+  the bootloader were untouched. Runtime result is not yet known.
+
+## 2026-11-29 — restored validated 419 MHz GPU BOOT
+
+- The user selected 419 MHz after 100 MHz and 450 MHz were rejected as outside
+  the accepted factory-rate table. They then gave explicit BOOT-write approval
+  with "ok flash it". This is a return to the previously validated 419 MHz
+  runtime, not a new 419 MHz build and not a top-band or identity fix.
+- At 2026-11-29T18:23:55Z, with the handset in TWRP 3.7.0_9-AJ, `/data` and
+  `/system` unmounted, and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`, the host
+  candidate `artifacts/gpu419/xnu-boot-widgetcap-gpu419.img` was verified as
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`
+  (17,971,216 bytes). BOOT was read back first and hashed to
+  `f79ff582ebcbe0ac36fdf16ea01151d374d9bd69e4aafb89fdc978417b67cb7d`, matching
+  the current 650 MHz candidate.
+- Only BOOT was then written; post-write readback hashed to
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9` and
+  matched the candidate byte-for-byte. `sync` was issued; device and host `/tmp`
+  files were removed. No reboot was issued; USERDATA, EFS, modem, persist,
+  RECOVERY and the bootloader were untouched. No flashable ZIP was created.
+  Awaiting separate reboot approval and a fresh runtime observation.
+
+## 2026-11-29 — HEROLTE identity patch source finding and friend setup prompt
+
+- Source review found that the current kernel embeds `iPad8,6` even though the
+  ADT supplies `iPhone10,3`/`D22AP`. `xnu/patches/0059-sweet-iphone-identity.patch`
+  disabled Apple's macOS `hw.machine` fallback only for
+  `ARM64_BOARD_CONFIG_SWEET`, while this port builds as
+  `ARM64_BOARD_CONFIG_HEROLTE`. The patch was edited to exclude HEROLTE too.
+  This is an unbuilt, unflashed source change; no kernel or BOOT was rebuilt for
+  it and it must not be credited with fixing the top-band artifact.
+- Added `docs/hero2lte-friend-setup-prompt.md`: a self-contained prompt for a
+  friend to paste into a new chat and reproduce the validated iOS 16 setup.
+  It carries the approval gates for BOOT/reboot/USERDATA writes, the protected
+  partition rules, the 419 MHz cmdline, and the unresolved top-band caveat.
+- Corrected `docs/hero2lte-howto.md`: although the branch is named
+  `hero2lte-ios18`, the active validated recipe is iOS 16 / XNU 8796; iOS 18
+  work is stopped. The documented GPU rate is now 419 MHz with 546 MHz as the
+  fallback and 650 MHz as an explicit diagnostic only.

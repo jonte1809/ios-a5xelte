@@ -5,9 +5,10 @@ replaces BOOT. Use a flat **SM-G935F (Exynos 8890)** with an unlocked
 bootloader and TWRP. TheSnapdragon G9350/G935FD variants and the flat S7 are
 different hardware; this branch has not been tested on them.
 
-For the iOS 18 / XNU 11215 adaptation, use the `hero2lte-ios18` branch and
-[hero2lte-ios18-howto.md](hero2lte-ios18-howto.md) instead. This document keeps
-the validated iOS 16 / XNU 8796 recipe.
+Although this branch is named `hero2lte-ios18`, the active validated setup is
+iOS 16 / XNU 8796 and this document is the recipe to follow. iOS 18 work is
+stopped; [hero2lte-ios18-howto.md](hero2lte-ios18-howto.md) is historical only.
+Do not switch branches to set up the validated iOS 16 port.
 
 The kernel is deliberately built as `MACHINE_CONFIG=HEROLTE`; the Exynos 8890
 drivers key on that config, and the Edge identity is supplied by the ADT.
@@ -107,7 +108,7 @@ sweetfb_lw=750 sweetfb_lh=1334 sweetfb_gpu=1 cpus=8 herogl=1 sweettop=1 \
 vm_compression_limit=98304 vm_compressor=2 \
 heronoexec=vmd,searchd,ReportCrash,aggregated,analyticsd,cloudd,homed,driverkitd \
 glsb3=1 herocpu_mhz=1976 herosb=1 herowidgetcap=10 notefe_bl=1 herovgr=0 \
-herogpu_mhz=390"
+herogpu_mhz=419"
 
 python3 tools/mkpayload.py kernel.development.herolte hero2lte-3g.adt payload.bin \
   --cmdline "$CMDLINE"
@@ -121,17 +122,19 @@ is the compiled default in patch `0347`; brightness is unchanged. The inert
 `herocap=coreduetd:20` was replaced by `herowidgetcap=10` (patch `0324`), which
 saves 4 characters and lowers the WidgetKit cap from 30% to 10% of one core.
 
-This is the current preferred 60 Hz line. Keep `herovgr=0`: it leaves scaling on
-the GPU and reduced the top status-bar artifacts. `herogpu_mhz=390` was tested
-with `herovgr=0`: it is faster than the 338 MHz step and the bootloader's 260 MHz
-default, with no artifact regression; brightness, fast charging and 60 Hz still
-work. It does **not** remove the remaining top status-bar band, which is visible
-at both 338 and 390 MHz. `herowidgetcap=10` reduced measured boot time to a
-usable Home Screen from about 96 s to about 60-80 s with no other regression.
-Do not re-add `herogpu_mhz=650`, which caused widespread corruption. Without
-`herovgr=0`, 338 MHz left the top-band artifacts, so the two arguments should be
-kept together. The 2288 MHz CPU setting was not retested with this GPU clock;
-1976 MHz is the verified value.
+This is the current preferred 60 Hz line with `herogpu_mhz=419`; the exact
+601-character cmdline from the validated 419 MHz BOOT is reproduced in
+`docs/hero2lte-friend-setup-prompt.md`. Keep `herovgr=0`: it leaves scaling on
+the GPU and reduced the top status-bar artifacts. 419 MHz booted normally with
+widgets, brightness, charging and 60 Hz working; it did **not** remove the
+motion-only top status-bar band. Plain 546 MHz is the stable fallback. Valid
+GPU rates are only 338/390/419/546/600/650; 100 and 450 MHz are invalid. 650 MHz
+is an explicitly approved, risky diagnostic and is not a default setting.
+`herowidgetcap=10` reduced measured boot time to a usable Home Screen from about
+96 s to about 60-80 s with no other regression. Without `herovgr=0`, 338 MHz
+left the top-band artifacts, so the two arguments should be kept together. The
+2288 MHz CPU setting was not retested with this GPU clock; 1976 MHz is the
+verified value.
 
 Charger state is read from the MAX77854 charger slave `0x69` by patch `0346`.
 HEROLTE battery/charger polling is every 5 s, so cable and charging changes
