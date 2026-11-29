@@ -1310,3 +1310,32 @@ touched.
   `syntax_checker_sonoma`, `TrustCache`), not this change.
 - Re-dispatching CI. No device write, reboot, USERDATA write or flashable ZIP
   was performed.
+
+## 2026-11-29 — scaledCopy candidate kernel and BOOT packed (host only)
+
+- XNU CI run `46278241954` on `ea8e563` SUCCEEDED in 15m16s. Build, artifact
+  upload, Collect, and the Cortex-A53/no-LSE-atomics check all passed. The log
+  shows `0222`, `0235`, `0236` and `0239` applying; only the known/intentional
+  skips remain (`0276`, `0342`, `0343`, `0344` and dxb's own compatibility
+  patches). This is a host build result, not a runtime test.
+- Downloaded `xnu-kernel-macos-15-intel`; `SHA256SUMS` passed and the kernel is
+  `4cbadaefc634b2b02ac727b615a94c019fa672cf043d52aaf9670760a4b23c33`
+  (17,377,880 bytes). The same kernel, ADT
+  `4a64a40eb26d15ff94ec6d6bb5fcd934f1e6c6b61697cd38694da9cc1280749e`, loader
+  `6d7290bf0f8f7388c111396b3a8e5146834a4033a88aaa91b89d069ec9c90d63` and
+  stock BOOT `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`
+  were used for the 419 MHz reproduction baseline.
+- Built a gitignored `artifacts/scaledcopy/` candidate by copying the exact
+  601-character cmdline out of the validated 419 MHz payload; no boot argument
+  changed. Payload SHA-256 is
+  `50bef5940061a5bed2515d2482b0430ec1579304d969bb57966bbb59a645e4ab`; BOOT
+  SHA-256 is `711cd6d63e6fc8328b6dd68a371f54d79ccfa1d74265b195be23196b77793e52`
+  (17,971,216 bytes, below the 40 MiB BOOT partition limit).
+- Offline checks: the packed payload is byte-identical to the `SWEETXNU`
+  container at offset 16,384 inside the kernel slot, its cmdline is 601
+  characters, the stock DTBH entry is preserved, and local `SHA256SUMS` passes.
+  The Samsung header's Linux cmdline remains the stock value by design; XNU
+  reads its own 601-character line from the appended payload.
+- NOT flashed and NOT boot-tested. No BOOT write, reboot, USERDATA write,
+  flashable ZIP, or device action was performed. Any future test still requires
+  a separate explicit BOOT-write approval and a separate reboot approval.
