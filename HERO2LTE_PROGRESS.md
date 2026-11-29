@@ -1245,3 +1245,9 @@ touched.
   no assistant-issued reboot was performed. Fallback remains
   `xnu-boot-widgetcap-gpu390.img`. No runtime result at 419 MHz has been
   observed yet.
+- User follow-up after the approved reboot at 419 MHz: "everything is good".
+  The user now suspects the remaining top status-bar artifact is caused by the
+  S7 Edge's display panel being different from the flat S7's. This is a user
+  hypothesis, not a host-verified diagnosis; no display timings, DSIM init or
+  panel identity were changed in this 419 MHz BOOT. It remains a separate
+  observation from the boot-time GPU clock change.
