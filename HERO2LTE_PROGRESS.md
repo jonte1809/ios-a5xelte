@@ -891,3 +891,11 @@ until the user gives separate confirmation.
   A BOOT write needs explicit approval, and a reboot needs separate approval.
   Fallback after a bad result is that current image; `boot-stock.img` remains
   untouched.
+- The user approved the BOOT write and the handset was in TWRP. Before the
+  write, BOOT read back as the current 338 MHz image SHA-256
+  `195ea5542c1d33e169a1928111ce9c5a88eb5fac3536a57effca90b9ddcd44c2`.
+  `xnu-boot-widgetcap10.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot or runtime result has been recorded yet.
