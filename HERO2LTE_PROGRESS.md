@@ -1379,3 +1379,8 @@ touched.
   `/tmp` files were removed. No reboot was issued; USERDATA, EFS, modem,
   persist, RECOVERY and the bootloader were untouched. Awaiting separate reboot
   approval before leaving TWRP.
+- The user gave a separate explicit reboot approval. At
+  2026-11-29T15:51:48Z, with the handset still reporting `recovery`, only
+  `adb reboot` was issued. No further writes were made. The scaledCopy factor
+  candidate is rejected as a runtime regression; do not retry it without a new
+  diagnosis and new approvals.
