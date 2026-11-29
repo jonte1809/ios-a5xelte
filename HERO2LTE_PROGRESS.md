@@ -695,3 +695,25 @@ until the user gives separate confirmation.
   An optional A/B diagnostic would replace `cpus=8` with same-length `cpus=4`
   for an A53-only baseline, then restore the current image; it has not been
   built or requested. No partition write was made for this log pull.
+
+## 2026-11-29 — GPU clock 338 MHz candidate
+
+- User asked to raise the GPU clock. Accepted values in patch `0267` are
+  338/390/419/546/600/650 MHz; 650 previously caused widespread corruption and
+  338 previously left only the top-band artifacts. User chose the safest step,
+  338 MHz.
+- Built a host-only, boot-arg-only candidate from the same verified kernel and
+  ADT as the current image. To stay under the 607-character limit, the explicit
+  `herobrightmin=64` was removed: patch `0347` already defaults the floor to 64,
+  so brightness behavior is unchanged. `notefe_bl=1`, `herovgr=0`, 60 Hz,
+  console, GPU present, CPU 1976 MHz and all root/watchdog args are preserved.
+- The embedded command line was read back from the payload and is exactly 605
+  characters, with one `herogpu_mhz=338` and no `herobrightmin`. Payload
+  `payload-brightness-gpu338-vgr0.bin` SHA-256 is
+  `9a8b572d1aec21f7d63c0bd1096b1a90aa49970fba74c55aa34d3f0194737edc`;
+  `xnu-boot-brightness-gpu338-vgr0.img` SHA-256 is
+  `195ea5542c1d33e169a1928111ce9c5a88eb5fac3536a57effca90b9ddcd44c2`
+  (17,971,216 bytes). No kernel rebuild and no device write were performed.
+- Current flashed BOOT remains `xnu-boot-brightness-vgr0.img` SHA-256
+  `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`. This
+  candidate is not flashed yet; a BOOT write requires explicit approval.
