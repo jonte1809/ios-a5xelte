@@ -1,3 +1,13 @@
+HERO2LTE/XNU 11215: MAX77854 charger state (port of 0346)
+
+Regenerated against the xnu-11215 fuel gauge and SweetBattery code. The
+charger implementation is unchanged: it clears the MAX77854 watchdog, reads
+cable/charge/full from DETAILS_00/01 and polls every 5 s on HEROLTE. The bsd
+hunk applies to the 11215 herolte_battery.c, and the SweetBattery hunk uses
+the hero2lte 3600 mAh constant installed by 9199.
+---
+diff --git a/bsd/dev/herolte_battery.c b/bsd/dev/herolte_battery.c
+index 6262a6a..c472f73 100644
 --- a/bsd/dev/herolte_battery.c
 +++ b/bsd/dev/herolte_battery.c
 @@ -27,6 +27,7 @@
@@ -8,7 +18,7 @@
  
  #define FG_HSI2C_PA     0x13650000u
  #define FG_PINS_PA      0x136d0000u     /* GPI0 +0x00, GPD0 +0x20, GPD1 +0x40 */
-@@ -207,6 +208,122 @@
+@@ -207,6 +208,122 @@ fg_bus_setup(void)
  	return ok;
  }
  
@@ -131,6 +141,8 @@
  int
  herolte_fg_init(void)
  {
+diff --git a/iokit/Kernel/arm/SweetBattery.cpp b/iokit/Kernel/arm/SweetBattery.cpp
+index 3e887de..0f92b73 100644
 --- a/iokit/Kernel/arm/SweetBattery.cpp
 +++ b/iokit/Kernel/arm/SweetBattery.cpp
 @@ -17,12 +17,15 @@
@@ -138,7 +150,7 @@
  extern "C" int herolte_fg_read(unsigned *percent, unsigned *mv, int *ma,
      unsigned *rem_mah, unsigned *full_mah);
 +extern "C" int herolte_chg_poll(bool *external, bool *charging, bool *full);
- #define BATTERY_DESIGN_MAH 3600u        /* SM-G935F EB-BG935ABE (hero2lte branch) */
+ #define BATTERY_DESIGN_MAH 3600u        /* SM-G935F EB-BG935ABE (hero2lte) */
 +#define BATTERY_POLL_MS 5000u           /* charger plug/unplug should not take 30 s */
  #else
  /* bsd/dev/sweet_spmi.c */
@@ -149,7 +161,7 @@
  #endif
  
  class SweetBattery : public IOPMPowerSource {
-@@ -230,14 +233,18 @@
+@@ -305,14 +308,18 @@ SweetBattery::poll(void)
  		publish(100, 4200, 0, true, true, false, true, false, false);
  		return;
  	}
@@ -173,7 +185,7 @@
  }
  #else
  void
-@@ -290,7 +297,7 @@
+@@ -365,7 +372,7 @@ SweetBattery::timerFired(OSObject *owner, IOTimerEventSource *sender)
  	SweetBattery *self = OSDynamicCast(SweetBattery, owner);
  	if (self && self->fRunning) {
  		self->poll();
@@ -182,7 +194,7 @@
  	}
  }
  
-@@ -316,7 +323,7 @@
+@@ -391,7 +398,7 @@ SweetBattery::start(IOService *provider)
  		if (fLoop && fTimer && fLoop->addEventSource(fTimer) == kIOReturnSuccess) {
  			fTimerAdded = true;
  			fRunning = true;

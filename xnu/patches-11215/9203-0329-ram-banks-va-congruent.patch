@@ -1,18 +1,24 @@
+HERO2LTE/XNU 11215: VA-congruent extra RAM banks (port of 0329)
+
+Regenerated for the second (non-XNU_MONITOR) physmap path in xnu-11215, where
+the extra-bank PTOV entries now live. ALLOW_BLOCK keeps each entry's VA
+congruent to its PA modulo a twig, so 16 KiB pages do not straddle VA pages.
+---
 diff --git a/osfmk/arm64/arm_vm_init.c b/osfmk/arm64/arm_vm_init.c
-index 947abe7..0c91ee0 100644
+index 2aab871..2e96bf6 100644
 --- a/osfmk/arm64/arm_vm_init.c
 +++ b/osfmk/arm64/arm_vm_init.c
-@@ -1618,11 +1618,18 @@ arm_vm_physmap_init(boot_args *args)
+@@ -1648,11 +1648,18 @@ arm_vm_physmap_init(boot_args *args)
  
  
  	sweet_early_mark(7, "rb: extra banks");
 -	/* Compact virtual aperture; never map the physical holes between banks. */
 +	/*
 +	 * Compact virtual aperture; never map the physical holes between banks.
-+	 * HEROLTE: ALLOW_BLOCK, which makes each entry's VA congruent to its PA modulo a twig. Scion's 0 just put a bank
-+	 * after the entry before, and that one ends where topOfKernelData's 4 KiB alignment leaves it (the loader pages
-+	 * in 4 KiB): every 16 KiB page of the extra banks straddled two VA pages, the page tables carved from one page
-+	 * were never seen together again in pmap_tt_deallocate, and pmap_destroy's tt_entry_free assertion failed.
++	 * HEROLTE: ALLOW_BLOCK keeps each entry's VA congruent to its PA modulo a
++	 * twig. With 0 the bank landed after the previous entry, whose end was
++	 * only 4 KiB aligned, so 16 KiB pages straddled two VA pages and
++	 * pmap_destroy's tt_entry_free assertion failed.
 +	 */
  	for (uint32_t i = 1; i < hakios_managed_ram.count; ++i) {
  		const struct hakios_ram_bank *bank = &hakios_managed_ram.bank[i];
