@@ -1367,4 +1367,15 @@ touched.
   three copies of the screen drawn across the real panel. This is a clear
   regression from the scaledCopy factor candidate, not a top-band fix. The
   candidate must be rolled back to the approved 419 MHz BOOT; no further
-  device action was taken from the host.
+  device action was taken from the host at that point.
+- The user then explicitly approved a BOOT-only rollback. With the handset in
+  TWRP 3.7.0_9-AJ, `/data` unmounted, and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`, BOOT was
+  read back first and hashed to
+  `711cd6d63e6fc8328b6dd68a371f54d79ccfa1d74265b195be23196b77793e52`,
+  confirming the failing candidate. Only BOOT was then written with
+  `artifacts/gpu419/xnu-boot-widgetcap-gpu419.img`; post-write readback matched
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`. Device
+  `/tmp` files were removed. No reboot was issued; USERDATA, EFS, modem,
+  persist, RECOVERY and the bootloader were untouched. Awaiting separate reboot
+  approval before leaving TWRP.
