@@ -993,3 +993,26 @@ until the user gives separate confirmation.
   from the 338 MHz boot (`:1948` 13 frames/200 ms, period 16602 us, reading
   11302 us, top line 2560; `:1987` similar at 30 s), confirming the higher clock
   neither changes scanout timing nor fixes the top band.
+- Read-only comparison of every `A5XELTE FB: frames=` telemetry window in the six
+  persistent logs. The copy metrics do **not** separate the good/bad display
+  states. The old widespread-artifact boots (`boot.txt`, `boot-nosync.txt`) had
+  median average copies of 2196 us and 1716 us, while the current
+  top-band-only boots (`boot-brightness-vgr0.txt`, `boot-gpu338-timed.txt`,
+  `boot-widgetcap10.txt`, `boot-widgetcap-gpu390.txt`) had medians of 4124 us,
+  2949 us, 4009 us and 2878 us. Total `overwritten` never exceeded 174 of
+  15,685 swaps in `boot.txt` and was zero in the 390 MHz log. The severe 650 MHz
+  boot therefore had faster, not slower, copies than today's reduced artifact.
+  This substantially weakens the earlier "CPU copy overruns the top of the
+  panel read" hypothesis and leaves the discriminators on the GPU/userland
+  composition path: lowering GPU/CPU clock and `herovgr=0` improved the image,
+  while copy thread count and DECON sync made no difference.
+- Source review found two boot-arg-controlled status-bar/UI composition hooks
+  still active in every test so far. `gpu/eagl/src/herosb.c:107-129` and
+  `:153-167` replace UIKit's status-bar fallback with
+  `_UIStatusBarVisualProvider_Phone` and force home-gesture settings;
+  `gpu/hakios-gl/src/ca_hooks.c:97-139` supplies CoreAnimation function 40,
+  a four-sample shadow blur, only when `glsb3=1`. The current log confirms
+  `libherosb` is inserted (`:569`) and SpringBoard's frame-rate caps are raised
+  (`:865`), but a status-bar-round log line was not captured in the pulled
+  window. These are now the leading read-only suspects for a band localized to
+  the status bar; neither is a proven cause.
