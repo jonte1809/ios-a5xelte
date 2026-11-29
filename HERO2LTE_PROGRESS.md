@@ -823,3 +823,42 @@ until the user gives separate confirmation.
   `SweetPlatformExpert.cpp` only publishes CPU nubs from the ADT; it does not
   change the earlier conclusion that all eight CPUs are already started via
   `cpus=8` and PSCI `CPU_ON`. No change was made.
+
+## 2026-11-29 — pinpointing the ~63 s userspace gap
+
+- Read-only analysis of `artifacts/ios-root/boot-gpu338-timed.txt`; no source,
+  build or device change. The log has two independent periodic markers that can
+  be cross-checked: `TOP 5s` samples and the `HEROLTE LOG: alive N s` heartbeat
+  (every sixth 10 s tick, patch `0207`). Each 60 s heartbeat falls exactly 12
+  `TOP 5s` samples later (hearts at lines 3535/5560/8334/11072 follow TOP
+  samples 10/22/34/46), confirming a 5 s TOP cadence and no dropped heartbeat.
+- Anchoring TOP sample 1 just after backboardd's ~42-44 s timestamped lines
+  (`:1491-1675`) gives an approximate absolute map: TOP sample k is at about
+  `45 + 5*(k-1)` s from boot. The kernel heartbeat counter starts at about 30 s,
+  consistent with `herolte_log_start()` running during UFS init just before
+  `exec launchd`. The user's ~96 s usable Home Screen therefore lands near TOP
+  samples 11-12 (lines 3651/3964).
+- Mapped timeline: kernel/UFS/root mount to `exec launchd` ~30 s; boot-args at
+  `30.895760 s` (`:258`); `Early boot complete` at `33.088518 s` (`:537`);
+  SpringBoard shim at `:572` and `exec SpringBoard` at `:578`, then backboardd
+  at `:710-715`, all in roughly 33-44 s. The remaining ~50 s to usable UI has
+  **no single blocking stall** in the log: every `TOP 5s` sample reports the
+  machine near or above its 800% eight-core budget (824%, 1366%, 807%, 627%,
+  822%, 989%, 1086%, 916%, 649%, 430%, 592%). The work merely moves between
+  processes.
+- Dominant consumers by window: 45 s launchd 151%, SpringBoard 102%,
+  mediaserverd 78%; 50 s locationd 219%, UserEventAgent 144%; 55 s PosterBoard
+  178%; 60 s mobileassetd 88%, PosterBoard 76%; 65 s SpringBoard 295%,
+  PosterBoard 187%; 70 s SpringBoard 488%; 75 s backboardd 190%, duetexpertd
+  111%, dasd 96%; 80-100 s backboardd plus multiple widgets at ~60% each.
+- Conclusion: the ~63 s is **aggregate CPU contention during the full userspace
+  daemon/widget startup storm**, not loader time, UFS/HFS init, launchd plist
+  parsing, or one waiting call. This is consistent with the slight gain from
+  more GPU/CPU clock and explains why a byte-copy or single-stall fix is unlikely
+  to give a large improvement. Candidate optimizations would have to reduce the
+  amount of concurrent startup work (for example widget/daemon policy), not
+  speed up one path.
+- No code change was made from this analysis. The forked LS census child still
+  sleeps 60 s and its migration took 166 s, but it is not in the hard UI path;
+  do not shorten it without a controlled A/B. Any USERDATA/root/drop change for
+  such an A/B needs separate explicit approval.
