@@ -1363,3 +1363,8 @@ touched.
   user's runtime observation before drawing any conclusion about the top band.
   Fallbacks remain the approved 419 MHz image
   `xnu-boot-widgetcap-gpu419.img` and the validated 390 MHz image.
+- User runtime report after this reboot: the screen is completely broken, with
+  three copies of the screen drawn across the real panel. This is a clear
+  regression from the scaledCopy factor candidate, not a top-band fix. The
+  candidate must be rolled back to the approved 419 MHz BOOT; no further
+  device action was taken from the host.
