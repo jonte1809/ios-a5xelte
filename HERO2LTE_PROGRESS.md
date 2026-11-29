@@ -898,4 +898,10 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot or runtime result has been recorded yet.
+- User follow-up after reboot with `herowidgetcap=10`: boot to a usable Home
+  Screen was **faster, about 60-80 s**, versus the ~96 s baseline measured with
+  the 30% default cap. Nothing regressed (brightness, charging, 60 Hz, console
+  and general UI all fine). The remaining top status-bar artifact is **still
+  present but unchanged**, so the widget cap is a boot-time improvement, not a
+  display fix. This makes `herowidgetcap=10` the preferred setting. The A/B was
+  boot-arg-only: same kernel, ADT, loader and USERDATA as the 96 s baseline.
