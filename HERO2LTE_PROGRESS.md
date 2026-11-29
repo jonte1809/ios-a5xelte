@@ -1049,4 +1049,12 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `9467218a9720bbfe2ff87edd4c859a80d258cd9c3665b2323e41900da11f6361`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot or runtime result has been recorded yet.
+- User follow-up after reboot with `herosb=0`: the top status-bar band is
+  **the same as with herosb=1**. The status bar itself still looks **normal**;
+  wallpaper was not reported changed, but **animations are slower**, which is
+  consistent with losing the SpringBoard frame-rate cap raise in libherosb and
+  confirms the boot-arg change took effect. This rules out the libherosb
+  status-bar/gesture path as the cause of the remaining band and makes
+  `herosb=1` still preferred for smoothness. Restore target remains
+  `xnu-boot-widgetcap-gpu390.img` SHA-256
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
