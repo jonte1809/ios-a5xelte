@@ -967,4 +967,11 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot or runtime result has been recorded yet.
+- User follow-up after reboot at 390 MHz: the top status-bar band is **the same
+  as at 338 MHz** (still visible, no improvement from the higher clock), while
+  brightness, charging and 60 Hz **all still work** and the UI feels **faster**.
+  So 390 MHz is a free speed gain with no artifact regression and is now the
+  preferred GPU clock. It does not fix the remaining top-band artifact; the
+  clock/overlap hypothesis remains unproven for that band. Fallback remains
+  `xnu-boot-widgetcap10.img` SHA-256
+  `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`.
