@@ -1099,3 +1099,20 @@ until the user gives separate confirmation.
   final runtime because they are the validated settings; neither explains the
   remaining band. Restore target remains `xnu-boot-widgetcap-gpu390.img`
   SHA-256 `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+
+## 2026-11-30 — restore preferred 390 MHz runtime
+
+- After both negative A/B results, the user approved restoring the preferred
+  runtime and returned the handset to TWRP. Before the write, BOOT read back as
+  the `glsb3=0` diagnostic SHA-256
+  `29fcdf2f5a70d061aab31758452351438d082695b9cd1aaa81c385ea919335f9`.
+  `xnu-boot-widgetcap-gpu390.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+- Current BOOT is again the validated runtime: GPU 390 MHz, CPU 1976 MHz,
+  eight CPUs, `herosb=1`, `glsb3=1`, `herowidgetcap=10`, `herovgr=0`,
+  `notefe_bl=1`, 60 Hz and console. The remaining top status-bar band is
+  unchanged by the `herosb=0`, `glsb3=0` and 390 MHz A/Bs; its cause remains
+  open and should not be described as solved. Reboot after the restore has not
+  been requested yet.
