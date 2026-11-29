@@ -1284,6 +1284,16 @@ touched.
   and no cmdline truncation occurred. 546 MHz is untested on the Edge; 650 MHz
   previously caused widespread corruption, so this remains an experiment with
   the approved 419 MHz image as the rollback target.
-- NOT flashed and NOT boot-tested. No BOOT write, reboot, USERDATA write or
-  flashable ZIP was performed. Any test still needs separate explicit
-  BOOT-write and reboot approvals.
+- NOT boot-tested at the time of packing. At that point no BOOT write, reboot,
+  USERDATA write or flashable ZIP had been performed.
+- The user then explicitly approved a BOOT-only write. With the handset in TWRP
+  3.7.0_9-AJ, `/data` unmounted, and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`, BOOT was
+  read back first and hashed to
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`,
+  matching the approved 419 MHz runtime. Only BOOT was then written with
+  `artifacts/gpu546/xnu-boot-widgetcap-gpu546.img`; post-write readback matched
+  `50deb55bb33a51e15d58ed2f4a021b43e7cee3db175592165d00ca3ecb14a57e`. Device
+  `/tmp` files were removed. No reboot was issued; USERDATA, EFS, modem,
+  persist, RECOVERY and the bootloader were untouched. Awaiting separate reboot
+  approval before leaving TWRP.
