@@ -623,3 +623,40 @@ until the user gives separate confirmation.
   factor, not the sole cause; the remaining top band is still open. This image
   is now the current flashed BOOT, but no decision has yet been made about
   keeping it long-term versus further isolation.
+
+## 2026-11-29 — boot optimization survey: loader/payload findings
+
+- User asked to try bringing up the M1 cores and to optimize the boot process.
+  Four read-only investigations were launched: M1 topology, loader/payload,
+  kernel init stalls, and userspace startup. The loader/payload report is in;
+  the others were still running when this was recorded. No source, build or
+  device state was changed by the investigations.
+- Loader/payload code facts: the current BOOT image is 17,971,216 B, with a
+  12,304 B loader padded to 16,384 B and a 16,818,384 B flat payload appended;
+  there is no decompression. `shim/hero2lte/xnu_boot.c:57-70` copies ~16.80 MB
+  of kernel segments and zeroes ~5.53 MB of BSS one byte at a time, plus ADT
+  and boot args. `clean_bytes()` cache maintenance at `:72-80` is unchanged by
+  any proposed loop change. The six loader status lines cause ~2 MB of
+  uncached framebuffer row writes. The 60 s probe countdown and 30 s loader
+  failure delay are not on the current successful path. S-Boot handoff has
+  `CNTFRQ=0`, so raw counter cycles must be reported rather than converted to
+  milliseconds.
+- Safest proposed loader experiment (not built or flashed): replace the byte
+  loops with 16-byte `ldp/stp`-style paths with a byte tail, add a raw
+  `LOAD CYCLES` counter readout after the copy but before the extra framebuffer
+  text, and reuse byte-identical `payload-brightness-vgr0.bin` so kernel, ADT
+  and cmdline stay unchanged. This would need its own host-only build and a
+  separate explicitly approved BOOT write before any A/B device measurement.
+  Expected gain is unmeasured: fewer stores, but UFS read may dominate.
+- Boot-arg space: current embedded line is 606/607 chars. `notefe_bl=1` and
+  `herobrightmin=64` are compiled defaults in `0347` and together waste 29
+  characters; removing both gives 577 chars, optionally also removing
+  `a5fb_perf=1` gives 565. These are cleanup options, not proven boot-time
+  improvements. Do not remove root/security, watchdog, display/UI, CPU/RAM or
+  `herovgr=0` args as part of a loader optimization.
+- Preserve: `boot-stock.img` SHA-256
+  `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`; never
+  write EFS, modem, persist, RECOVERY or the bootloader; USERDATA needs separate
+  approval. Current fallback images remain
+  `xnu-boot-brightness-vgr0.img` (`ba407ec5…`) and
+  `xnu-boot-brightness-console.img` (`84f3b726…`).
