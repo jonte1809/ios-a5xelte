@@ -6,7 +6,7 @@ index e18602c..82c2f7b 100644
  	uint32_t      fWidth, fHeight, fRowBytes;
  	uint32_t      fLogicalW, fLogicalH;     /* size reported to userland */
  	int32_t       fOffX, fOffY;             /* logical origin of the panel */
-+	bool          fScaled;                  /* sweetfb_scale: logical = 2/3 panel, x1.5 */
++	bool          fScaled;                  /* sweetfb_scale: logical canvas scaled to panel */
  	uintptr_t     fPixels;          /* kernel mapping of the panel memory */
  	IOMemoryMap  *fMap;
  	SweetSurface *fSurface;         /* the panel memory as an IOSurface */
@@ -23,8 +23,8 @@ index e18602c..82c2f7b 100644
  		fLogicalW = SWEET_FB_LOGICAL_W;
  		fLogicalH = SWEET_FB_LOGICAL_H;
  	}
-+	/* Experimental: the CPU renderer (no GPU) draws 960x1706, 2.25x fewer
-+	 * pixels than the panel, and present() scales it x1.5 (nearest). */
++	/* Experimental: the CPU renderer (no GPU) draws a smaller logical canvas
++	 * and present() scales it to the panel with nearest neighbour. */
 +	int scale = 0;
 +	PE_parse_boot_argn("sweetfb_scale", &scale, sizeof(scale));
 +	if (scale) {
@@ -52,13 +52,13 @@ index e18602c..82c2f7b 100644
  	fPixels = fSurface != NULL ? fSurface->kernelAddress() : 0;
  	fWorkLoop = IOWorkLoop::workLoop();
  	if (fLock == NULL || fClients == NULL || fPixels == 0 || fWorkLoop == NULL) {
-@@ -424,6 +439,53 @@ AppleCLCD::swap(const uint8_t *rec)
+@@ -424,6 +439,61 @@ AppleCLCD::swap(const uint8_t *rec)
  	}
  }
  
 +/*
 + * sweetfb_scale: the logical rect (dx,dy,w,h) at src goes to panel pixels
-+ * x1.5, nearest neighbour (two source pixels become three). A panel row
++ * at fWidth/fLogicalW and fHeight/fLogicalH, nearest neighbour. A panel row
 + * whose source row equals the previous one is copied from it. Called only
 + * from present(), which the vsync timer serializes.
 + */
@@ -67,8 +67,16 @@ index e18602c..82c2f7b 100644
 +    int32_t w, int32_t h)
 +{
 +	static uint16_t column[2048];
-+	int32_t px0 = dx * 3 / 2, px1 = (dx + w) * 3 / 2;
-+	int32_t py0 = dy * 3 / 2, py1 = (dy + h) * 3 / 2;
++	/* sweetfb_lw/sweetfb_lh can make the logical canvas smaller than the
++	 * 2/3 default, so derive the mapping from the actual sizes. Integer
++	 * division matches the old nearest-neighbour behaviour. */
++	if (fLogicalW == 0 || fLogicalH == 0) {
++		return 0;
++	}
++	int32_t px0 = (int32_t)(((int64_t)dx * fWidth) / fLogicalW);
++	int32_t px1 = (int32_t)(((int64_t)(dx + w) * fWidth) / fLogicalW);
++	int32_t py0 = (int32_t)(((int64_t)dy * fHeight) / fLogicalH);
++	int32_t py1 = (int32_t)(((int64_t)(dy + h) * fHeight) / fLogicalH);
 +	if (px1 > (int32_t)fWidth) {
 +		px1 = (int32_t)fWidth;
 +	}
@@ -80,13 +88,13 @@ index e18602c..82c2f7b 100644
 +		return 0;
 +	}
 +	for (int32_t x = 0; x < pw; x++) {
-+		int32_t c = (px0 + x) * 2 / 3 - dx;
++		int32_t c = (int32_t)(((int64_t)(px0 + x) * fLogicalW) / fWidth) - dx;
 +		column[x] = (uint16_t)(c < 0 ? 0 : (c >= w ? w - 1 : c));
 +	}
 +	int32_t previous = -1;
 +	uint32_t *prevRow = NULL;
 +	for (int32_t py = py0; py < py1; py++) {
-+		int32_t r = py * 2 / 3 - dy;
++		int32_t r = (int32_t)(((int64_t)py * fLogicalH) / fHeight) - dy;
 +		r = r < 0 ? 0 : (r >= h ? h - 1 : r);
 +		uint32_t *out = (uint32_t *)(fPixels + (uint64_t)py * fRowBytes + (uint64_t)px0 * 4);
 +		if (r == previous && prevRow != NULL) {

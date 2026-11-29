@@ -1258,3 +1258,29 @@ touched.
   reboot. Cache warm-up or widget snapshot completion could explain the change,
   so 419 MHz must not be credited with fixing widgets. The 390 MHz fallback
   image is unchanged.
+
+## 2026-11-29 — host-only scaledCopy factor fix candidate (untested)
+
+- A Seaglass Alpha Free analysis found no proven fix for the top band, but the
+  strongest concrete host-side defect is in
+  `xnu/patches/0222-herolte-scaled-display.patch`: `scaledCopy()` assumes the
+  logical canvas is exactly 2/3 of the panel (`*3/2` forward, `*2/3` inverse),
+  while the current boot line sets `sweetfb_lw=750 sweetfb_lh=1334` on a
+  1440x2560 panel (about 1.92x). A partial top/status-bar rect can miss the GPU
+  full-frame path in `0235-herolte-gpu-present.patch` and use this CPU fallback.
+- Implemented a host-only candidate in the isolated `topband-fix-router`
+  worktree: replaced the hardcoded 3/2 and 2/3 mappings with
+  `fWidth/fLogicalW` and `fHeight/fLogicalH` integer arithmetic, plus a
+  zero-size guard. Only `0222` and this evidence note changed; comments were
+  updated to stop claiming a fixed 1.5x scale. No boot arg changed; the cmdline
+  remains 601 characters with 6 characters of headroom under the 607 limit.
+- Host validation: `git apply --numstat` parses the patched hunk correctly;
+  `git diff --check` passes; `tools/validate-repo.py` reports only the four
+  pre-existing numbering gaps. A host replica confirms full 750x1334 maps to
+  0..1440 x 0..2560 instead of 0..1125 x 0..2001, and a 750x44 top strip maps
+  to 0..1440 x 0..84 instead of 0..1125 x 0..66. This is math validation only.
+- NOT built, NOT flashed, NOT boot-tested. No kernel CI, BOOT write, reboot,
+  USERDATA write, flashable ZIP or device action was performed. Testing needs a
+  separate explicit BOOT-write approval and a separate reboot approval; the
+  fallback remains `xnu-boot-widgetcap-gpu419.img` and the validated 390 MHz
+  image.
