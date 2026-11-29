@@ -1258,3 +1258,32 @@ touched.
   reboot. Cache warm-up or widget snapshot completion could explain the change,
   so 419 MHz must not be credited with fixing widgets. The 390 MHz fallback
   image is unchanged.
+
+## 2026-11-29 — host-only 546 MHz GPU BOOT candidate (untested)
+
+- The user asked for 550 MHz. Patch `0267-gpu-factory-rates-and-voltage.patch`
+  accepts only 338, 390, 419, 546, 600 and 650 MHz, so `herogpu_mhz=550` would
+  print `not accepted` and leave the clock unchanged. The user chose the nearest
+  valid step, 546 MHz. Patch 0267 maps 546 MHz to PLL `m=168, s=1` and
+  `vdd_g3d=0x3a` (662.5 mV), up from 419 MHz's `0x32` (612.5 mV). This is a
+  boot-arg-only change: no kernel rebuild or CI run was needed.
+- Built a gitignored `artifacts/gpu546/` candidate from the validated inputs:
+  kernel `d0a2910532b06e1fdfbe563ef20f4b9d3638012228715324ece30e69645ec7b1`,
+  ADT `4a64a40eb26d15ff94ec6d6bb5fcd934f1e6c6b61697cd38694da9cc1280749e`,
+  loader `6d7290bf0f8f7388c111396b3a8e5146834a4033a88aaa91b89d069ec9c90d63`
+  and stock BOOT `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`.
+- The cmdline is still 601 characters; only `herogpu_mhz=419` became
+  `herogpu_mhz=546`. Binary comparison confirms the payload differs from the
+  approved 419 MHz payload at exactly three bytes (the clock digits). Payload
+  SHA-256 is `0632863dbcecc4e4c7f2ccb64e57f2d5cbdc93816f0b9d3dc2605e3f8c738d73`;
+  BOOT SHA-256 is
+  `50deb55bb33a51e15d58ed2f4a021b43e7cee3db175592165d00ca3ecb14a57e`
+  (17,971,216 bytes, below the 40 MiB BOOT limit).
+- Offline checks: `SHA256SUMS` passes, the `SWEETXNU` payload is byte-identical
+  at offset 16,384 inside the kernel slot, the stock DTBH entry is preserved,
+  and no cmdline truncation occurred. 546 MHz is untested on the Edge; 650 MHz
+  previously caused widespread corruption, so this remains an experiment with
+  the approved 419 MHz image as the rollback target.
+- NOT flashed and NOT boot-tested. No BOOT write, reboot, USERDATA write or
+  flashable ZIP was performed. Any test still needs separate explicit
+  BOOT-write and reboot approvals.
