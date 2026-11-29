@@ -1476,3 +1476,15 @@ touched.
   flashable ZIPs were committed. `git diff --check` and the staged diff check
   passed. `tools/validate-repo.py` still reports the pre-existing iOS 18
   patch-number gaps at 0106/0112/0115/0129; Python and shell syntax checks pass.
+
+## 2026-11-29 — BOOT hash check confirms 419 MHz still active
+
+- The user asked to flash the 419 MHz GPU BOOT again. At 2026-11-29T18:33:44Z,
+  with the handset in TWRP 3.7.0_9-AJ, `/data` unmounted, and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`, BOOT was
+  read back without a write. The first 17,971,216 bytes hashed to
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`, matching
+  `artifacts/gpu419/xnu-boot-widgetcap-gpu419.img`.
+- No rewrite was performed because BOOT already contained the requested 419 MHz
+  image. Device and host temporary files were removed. No reboot was issued;
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
