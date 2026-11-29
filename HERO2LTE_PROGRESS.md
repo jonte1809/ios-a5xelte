@@ -432,12 +432,14 @@ until the user gives separate confirmation.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
   The all-default fallback remains unflashed.
 - User follow-up after reboot: with `herogpu_mhz` removed (bootloader's
-  260 MHz GPU) and `herocpu_mhz=1976`, at 60 Hz, the artifacts are **gone /
-  clean**. This is the first visually clean runtime result. The remaining
-  status-bar corruption from the 338 MHz GPU boot was therefore caused by the
-  GPU clock step above the bootloader default. Current BOOT is
-  `xnu-boot-gpudefault-console.img`; USERDATA remains the original root/drop
-  write.
+  260 MHz GPU) and `herocpu_mhz=1976`, at 60 Hz, the artifacts were reported as
+  **gone / clean**. Current BOOT was `xnu-boot-gpudefault-console.img`; USERDATA
+  remained the original root/drop write.
+- **Correction from the user on 2026-11-29:** the artifacts never actually went
+  away. That earlier "gone / clean" report was inaccurate. The relative
+  observation still stands — 650 MHz caused widespread corruption and 338 MHz
+  left corruption in the status-bar band — but the bootloader-default GPU
+  clock is not artifact-free. Do not treat this as a solved display issue.
 
 ## 2026-11-28 — charger/fuel-gauge state patch
 
@@ -559,7 +561,7 @@ until the user gives separate confirmation.
   `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77` (17,971,216
   bytes), from `payload-brightness-console.bin` SHA-256
   `5fc2c03aaa6fbc2beb7ae0530a37e56e6bfa7eef5e58a505b9e66511df6710df`. It keeps
-  the clean 60 Hz / GPU-default / CPU 1976 MHz boot line, adds `herobrightmin=64`
+  the 60 Hz / GPU-default / CPU 1976 MHz boot line, adds `herobrightmin=64`
   and `notefe_bl=1`, and is 596 characters, under the 607-character limit.
   Not flashed yet; BOOT still contains the working 5 s charger image
   `xnu-boot-charger-fast-console.img`.
@@ -568,4 +570,7 @@ until the user gives separate confirmation.
   `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
   `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77`.
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
-  No reboot/runtime test has been done after this flash yet.
+  User follow-up after reboot: the brightness slider **works**. In the same
+  reply the user corrected the earlier display report: visual artifacts had
+  never actually gone away. Brightness is therefore a working feature, but the
+  display artifact issue remains open and must not be described as solved.
