@@ -1330,3 +1330,37 @@ touched.
   scanout, or the panel itself. It still does not distinguish those paths and
   is a user observation, not a host frame capture. It makes a source-only /
   CoreAnimation-only explanation much less likely. No device action was taken.
+
+## 2026-11-29 — host-only `sweetfb_tick=1` candidate for panel-only band
+
+- The user asked to fix the band after the screenshot/panel discriminator. Based
+  on the evidence, this candidate targets post-composite presentation rather
+  than rendering: `sweetfb_tick=1` makes patch `0291` leave `fShow == NULL`, so
+  patch `0298`'s vsync/tick flush path presents frames at the panel tick instead
+  of the immediate `setTimeoutUS(1)` show path. Patch `0298` explicitly notes
+  that the immediate path can overrun into the top of the next panel read, which
+  matches the top-only, motion-dependent symptom. This is a hypothesis test,
+  not a proven fix.
+- Built a gitignored `artifacts/gpu546tick/` candidate from the unchanged inputs:
+  kernel `d0a2910532b06e1fdfbe563ef20f4b9d3638012228715324ece30e69645ec7b1`,
+  ADT `4a64a40eb26d15ff94ec6d6bb5fcd934f1e6c6b61697cd38694da9cc1280749e`,
+  stock BOOT `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`,
+  and the same validated loader. The cmdline is 592 characters: the only
+  behavioral token added is `sweetfb_tick=1`; `notefe_bl=1` and `a5fb_perf=1`
+  were removed because patch `0347` defaults `notefe_bl` on and patch `0124`
+  defaults `a5fb_perf` to 1. All hard requirements remain: 60 Hz via
+  `a5fb_hz=60`, console flags, `herovgr=0`, `herosb=1`, `glsb3=1`,
+  `herowidgetcap=10`, CPU 1976 MHz, 8 CPUs, and GPU 546 MHz.
+- Payload SHA-256 is `0ddae4d2348c1c97053007224e7acce3448fcd48ef4914f3f7a28f5787e3e981`;
+  BOOT SHA-256 is
+  `c6ba6fa6ce6da2d568362b44c8988f158f63c8d6af6689337445c9a26fd89c05`
+  (17,971,216 bytes). The payload differs from the validated 546 MHz payload
+  only inside the 608-byte cmdline slot; the `SWEETXNU` payload is byte-identical
+  at kernel-slot offset 16,384, the stock DTBH entry is preserved, and
+  `SHA256SUMS` passes.
+- NOT flashed and NOT boot-tested. No BOOT write, reboot, USERDATA write or
+  flashable ZIP was performed. Any test still needs separate explicit
+  BOOT-write and reboot approvals. Rollback remains the current 546 MHz BOOT
+  `50deb55bb33a51e15d58ed2f4a021b43e7cee3db175592165d00ca3ecb14a57e`, with
+  the 419 MHz BOOT `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`
+  as the earlier validated fallback.
