@@ -1189,3 +1189,27 @@ only the two known dxb skips (`link_kdk146.patch`, `remove_tightbeam.patch`),
 gaps at 0106/0112/0115/0129. The iOS 18 userland/root remains blocked pending
 the user's private repo setup; the handset and its existing BOOT were not
 touched.
+
+## 2026-11-29 — validated iOS 16 reinstalled on the Edge; widget rendering issue observed
+
+- The user explicitly approved a destructive reinstall of the validated iOS 16
+  runtime. The handset was in TWRP/recovery with `/data` unmounted. Only USERDATA
+  and BOOT were written: the 20 GiB root image to USERDATA
+  (SHA-256 `4dcfa4e91347f73d2fe090a1a2652833041ab21bb4f436193bdfad43ac86e0e1`),
+  the validated drop package `herolte-drop.bin` at block `5413945`
+  (SHA-256 `fd5d54b81ab675c5d5b2f70fefb3bb21eb1fa2954ef01731e5dae012cb9ff103`),
+  and `xnu-boot-widgetcap-gpu390.img` to BOOT last
+  (SHA-256 `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`).
+  Every write was read back and hash-verified. EFS, modem, persist, RECOVERY and
+  the bootloader were untouched; no assistant-issued reboot was performed.
+- User observation after the install: the phone showed the Apple logo, then
+  vibrated and beeped, and eventually reached a usable iOS/SpringBoard session
+  ("it works"). No adb device was visible while iOS was running, so no host log
+  pull was possible at that moment. This is a user report, not a host-verified
+  runtime log.
+- New unresolved issue from the same boot: the user reports that all widgets are
+  "completely white". The existing notes do not contain a validated fix for
+  white widgets on the current iOS 16 / XNU 8796 runtime. `herowidgetcap=10` is
+  known to slow widget rendering but has not been shown to blank them, and the
+  separate top status-bar band artifact is still unexplained. No new BOOT or
+  USERDATA change was made for this observation.
