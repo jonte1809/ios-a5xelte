@@ -909,3 +909,23 @@ until the user gives separate confirmation.
   `HEROLTE CAP: ... limited to 10%` lines) was deferred by the user to the next
   session; the handset was disconnected at stop. No further device action is
   pending until then.
+- Next-session confirmation completed read-only: the handset was in TWRP with
+  USB attached, BOOT read back as `xnu-boot-widgetcap10.img` SHA-256
+  `f5151655003fe9cf711e96de26cf7a7bfea0ba1698a57908f7ef9ac8c37e95fc`, and
+  `python3 tools/herolte-log-pull.py adb artifacts/ios-root/boot-widgetcap10.txt`
+  decoded flush #3720 (3,209,645 bytes kept, 45,834 lines), SHA-256
+  `ddb4feeb9da13af2e7833f3e9164c69fb89abe591a1951e7937db812acbf1a29`. The
+  `.txt` and `.bin` are gitignored. No partition was written.
+- Runtime confirmation from that log: `:257` has the exact 601-character cmdline
+  with one `herowidgetcap=10`, no `herocap=`, and `herovgr=0 herogpu_mhz=338`
+  intact. `:2151-2154`, `:2882`, `:3012-3013` and later lines show
+  `HEROLTE CAP: <widget> limited to 10% of a core: 0`, i.e. the cap applied
+  successfully. `Early boot complete` at `:545` is `33.299803 s`, essentially
+  identical to the 30%-cap baseline's `33.088518 s`, confirming the kernel and
+  launchd path is unchanged and only userspace behavior moved.
+- Quantitative check of the user's faster result: counting `TOP 5s` samples to
+  the first sample at or below 200% of the eight-core budget, the 30% baseline
+  needed 19 samples (line 4854) while the 10% boot needed 10 samples (line 3435).
+  At the verified 5 s cadence that is about 45 s less CPU contention, the same
+  direction as the user's 96 s → 60-80 s stopwatch result. This is a proxy for
+  first-stable-UI, not a replacement for the user's measurement.
