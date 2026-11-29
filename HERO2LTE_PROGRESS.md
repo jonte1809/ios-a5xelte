@@ -1384,3 +1384,7 @@ touched.
   `adb reboot` was issued. No further writes were made. The scaledCopy factor
   candidate is rejected as a runtime regression; do not retry it without a new
   diagnosis and new approvals.
+- User report after this rollback reboot: the visible console only shows
+  `XNU MMU ON`, followed by the Apple logo. Awaiting confirmation whether the
+  boot reaches Home Screen and whether the three-copy screen corruption is gone;
+  this early console behavior is not by itself a rollback failure.
