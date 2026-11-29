@@ -5,6 +5,10 @@ have different call sites from the iOS 16 tree, so the same model is applied
 to pmap_pai_to_phys(), pmap_managed_page_count(), the compact PTOV aperture
 and the VM page/pfn translation. The claimed-bank list still comes only from
 /chosen:hakios-ram-banks in the ADT, with ram_banks=0 to disable it.
+
+vm_page.h is an exported header: it declares only the two kernel-private RAM
+bank accessors it needs rather than including arm64/hakios_ram_banks.h, which
+is not copied into EXPORT_HDRS. This keeps BSD units compiling under XNU 11215.
 ---
 diff --git a/osfmk/arm/pmap/pmap.c b/osfmk/arm/pmap/pmap.c
 index d94279c..016f279 100644
@@ -316,10 +320,10 @@ index 5562b43..ef8f3fd 100644
  #if KASAN
 diff --git a/osfmk/arm64/hakios_ram_banks.h b/osfmk/arm64/hakios_ram_banks.h
 new file mode 100644
-index 0000000..81f4f8c
+index 0000000..7974ba9
 --- /dev/null
 +++ b/osfmk/arm64/hakios_ram_banks.h
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,135 @@
 +/* Shared loader/VM model for discontinuous physical RAM.
 + * Only firmware-claimed, reservation-filtered ranges may be added here.
 + * Bank order defines compact metadata indices; physical addresses need not be ordered.
@@ -350,6 +354,7 @@ index 0000000..81f4f8c
 +uint64_t hakios_ram_pmap_index(uint64_t address);
 +uint64_t hakios_ram_pmap_pa(uint64_t index);
 +void hakios_ram_set_vm_first_page(uint64_t ppnum);
++int hakios_ram_vm_page_enabled(void);
 +uint64_t hakios_ram_vm_page_pa(uint64_t index);
 +#endif
 +
@@ -456,10 +461,10 @@ index 0000000..81f4f8c
 +#endif
 diff --git a/osfmk/arm64/hakios_ram_banks.inc b/osfmk/arm64/hakios_ram_banks.inc
 new file mode 100644
-index 0000000..22971f0
+index 0000000..327a1ce
 --- /dev/null
 +++ b/osfmk/arm64/hakios_ram_banks.inc
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,113 @@
 +/* Included by arm_vm_init.c after its physical-window globals.
 + * boot_args retains the primary contiguous bootstrap window. Only the explicit,
 + * opt-in DT bank list contributes extra pages; gaps never enlarge that window.
@@ -492,6 +497,12 @@ index 0000000..22971f0
 +{
 +    if (hakios_managed_ram.count > 1)
 +        hakios_vm_first_ram_index = hakios_ram_pmap_index(ppnum << PAGE_SHIFT);
++}
++
++int
++hakios_ram_vm_page_enabled(void)
++{
++    return hakios_managed_ram.count > 1;
 +}
 +
 +uint64_t
@@ -568,24 +579,40 @@ index 0000000..22971f0
 +    return bytes;
 +}
 diff --git a/osfmk/vm/vm_page.h b/osfmk/vm/vm_page.h
-index bab5874..d3523a8 100644
+index bab5874..2083e9d 100644
 --- a/osfmk/vm/vm_page.h
 +++ b/osfmk/vm/vm_page.h
-@@ -295,6 +295,8 @@ extern vm_page_t        vm_page_array_ending_addr;
+@@ -295,6 +295,22 @@ extern vm_page_t        vm_page_array_ending_addr;
  
  #if defined(__arm64__)
  
-+#include <arm64/hakios_ram_banks.h>
++/*
++ * The bank model is kernel-private. vm_page.h is exported, so declare only the
++ * two accessors needed by VM_PAGE_GET_PHYS_PAGE() instead of exporting the
++ * whole arm64 bank header (which is not copied into EXPORT_HDRS).
++ */
++#if defined(KERNEL)
++extern int hakios_ram_vm_page_enabled(void);
++extern uint64_t hakios_ram_vm_page_pa(uint64_t index);
++#else
++static inline int
++hakios_ram_vm_page_enabled(void)
++{
++	return 0;
++}
++#endif
 +
  extern  unsigned int vm_first_phys_ppnum;
  
  struct vm_page_with_ppnum {
-@@ -308,6 +310,8 @@ static inline ppnum_t
+@@ -308,6 +324,10 @@ static inline ppnum_t
  VM_PAGE_GET_PHYS_PAGE(vm_page_t m)
  {
  	if (m >= vm_page_array_beginning_addr && m < vm_page_array_ending_addr) { /* real pages in vm_pages array */
-+		if (hakios_managed_ram.count > 1)
++#if defined(KERNEL)
++		if (hakios_ram_vm_page_enabled())
 +			return (ppnum_t)(hakios_ram_vm_page_pa((uint64_t)(m - vm_page_array_beginning_addr)) >> PAGE_SHIFT);
++#endif
  		return (ppnum_t)((uintptr_t)(m - vm_page_array_beginning_addr) + vm_first_phys_ppnum);
  	} else {
  		return ((vm_page_with_ppnum_t)m)->vmp_phys_page;  /* pages in vm_page_zone */
