@@ -574,3 +574,7 @@ until the user gives separate confirmation.
   reply the user corrected the earlier display report: visual artifacts had
   never actually gone away. Brightness is therefore a working feature, but the
   display artifact issue remains open and must not be described as solved.
+  When asked to characterize it, the user selected **top status-bar band**:
+  the remaining corruption is mainly a strip near the status bar / top of the
+  screen, not whole-screen speckles, scroll tearing or brightness-dependent
+  changes.
