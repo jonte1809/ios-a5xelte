@@ -1461,3 +1461,18 @@ touched.
   `hero2lte-ios18`, the active validated recipe is iOS 16 / XNU 8796; iOS 18
   work is stopped. The documented GPU rate is now 419 MHz with 546 MHz as the
   fallback and 650 MHz as an explicit diagnostic only.
+
+## 2026-11-29 — source published for friend setup
+
+- The user explicitly asked to push the source so a friend can reproduce the
+  setup from a fresh chat. At 2026-11-29T18:28:44Z, commit
+  `a20c88bd59dd55f49d4f294f6e7f1c3fe4fcd86e` was pushed to
+  `mine/hero2lte-ios18` at `https://github.com/jonte1809/ios-a5xelte.git`.
+- Published: the 419 MHz restore evidence, the 650 MHz BOOT-write record, the
+  unbuilt HEROLTE identity patch source fix, the corrected iOS 16 howto, and
+  `docs/hero2lte-friend-setup-prompt.md`. Prompt URL:
+  `https://github.com/jonte1809/ios-a5xelte/blob/hero2lte-ios18/docs/hero2lte-friend-setup-prompt.md`.
+- No artifacts, private dumps, IPSWs, Wi-Fi firmware, network credentials or
+  flashable ZIPs were committed. `git diff --check` and the staged diff check
+  passed. `tools/validate-repo.py` still reports the pre-existing iOS 18
+  patch-number gaps at 0106/0112/0115/0129; Python and shell syntax checks pass.
