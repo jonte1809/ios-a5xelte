@@ -1148,3 +1148,44 @@ until the user gives separate confirmation.
   for this fork. The handset is still on the validated iOS 16 BOOT
   `xnu-boot-widgetcap-gpu390.img` SHA-256
   `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+
+## 2026-11-29 — iOS 18 XNU 11215 CI result (host-only)
+
+Concrete `xnu` workflow results on `hero2lte-ios18`, all with
+`MACHINE_CONFIG=HEROLTE`, `KERNEL_CONFIG=DEVELOPMENT`, macOS 15.3/XNU 11215:
+
+- `2ff83d2` (ported `9199`, `9200`, `9201`, `9203`, `9204`, `9205` to the 11215
+  tree): run `46261254958` FAILED. Patches applied, then BSD compilation hit
+  `EXPORT_HDRS/osfmk/vm/vm_page.h:298: fatal error: 'arm64/hakios_ram_banks.h'
+  file not found`. Cause: the ported `vm_page.h` included a new kernel-private
+  header that XNU's exported-header staging does not copy.
+- `017613a` (exported `vm_page.h` now declares only the two needed accessors):
+  run `46262903996` FAILED at `osfmk/vm/vm_resident.c:1569`,
+  `call to undeclared function 'hakios_ram_set_vm_first_page'`. A separate
+  `mesa-ios` `workflow_dispatch` run `46262964630` on the same commit succeeded,
+  but that is a different workflow and is **not** an XNU kernel CI result.
+- `a9894bc` (declared the setter locally in `vm_resident.c`): run
+  `46263865652` FAILED at `osfmk/arm64/hakios_ram_banks.inc:42`,
+  `redefinition of 'hakios_ram_vm_page_enabled'`. Cause: the regenerated new
+  file inherited the accessor from the already-edited patch and the rewrite
+  added it a second time; the duplicate declaration/definition was removed.
+- `a1c22c0` (removed the duplicate accessor): run `46265091627` SUCCEEDED in
+  13m55s. Build, patch application, artifact upload, `Collect`, and the
+  Cortex-A53/no-LSE-atomics check all passed. This is a host build/link result
+  only: **no boot, payload or runtime test** was performed for iOS 18.
+
+Downloaded artifact `xnu-kernel-macos-15-intel` from run `46265091627` into the
+gitignored directory `artifacts/xnu-kernel-ios18/`. Exact kernel path:
+`artifacts/xnu-kernel-ios18/kernel.development.herolte` (18,889,464 bytes,
+Mach-O 64-bit arm64). Its SHA-256 is
+`8b39799f08b1eba29917b9bcdcf175ad92645ba61945a7ea98be282884c61b15`;
+the artifact's `SHA256SUMS` agrees. No IPSW, Apple root, image, device dump or
+firmware was added to git, and `artifacts/twrp/` was not touched.
+
+Local checks were kept separate from CI: the full dxb patch order applied with
+only the two known dxb skips (`link_kdk146.patch`, `remove_tightbeam.patch`),
+`git apply --numstat` passed for every `patches-11215` patch, and
+`tools/validate-repo.py` still reported only the four pre-existing numbering
+gaps at 0106/0112/0115/0129. The iOS 18 userland/root remains blocked pending
+the user's private repo setup; the handset and its existing BOOT were not
+touched.
