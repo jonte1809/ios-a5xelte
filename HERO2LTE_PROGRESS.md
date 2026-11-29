@@ -1083,3 +1083,11 @@ until the user gives separate confirmation.
   Expected diagnostic effect: CoreAnimation function 40 is left unsupported, so
   whatever uses that small four-sample shadow blur is not drawn. This is an
   isolation test, not a proposed final runtime.
+- The user approved the BOOT write and the handset was in TWRP. Before the
+  write, BOOT read back as the `herosb=0` diagnostic SHA-256
+  `9467218a9720bbfe2ff87edd4c859a80d258cd9c3665b2323e41900da11f6361`.
+  `xnu-boot-widgetcap-gpu390-glsb30.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `29fcdf2f5a70d061aab31758452351438d082695b9cd1aaa81c385ea919335f9`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot or runtime result has been recorded yet.
