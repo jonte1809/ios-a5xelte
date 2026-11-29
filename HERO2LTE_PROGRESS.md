@@ -1016,3 +1016,29 @@ until the user gives separate confirmation.
   (`:865`), but a status-bar-round log line was not captured in the pulled
   window. These are now the leading read-only suspects for a band localized to
   the status bar; neither is a proven cause.
+
+## 2026-11-30 — herosb=0 status-bar hook A/B candidate (host-only)
+
+- User chose `herosb=0` as the next diagnostic. Built a boot-arg-only candidate
+  from the current 390 MHz runtime by replacing `herosb=1` with `herosb=0`;
+  the embedded cmdline remains exactly 601 characters. Every other argument is
+  unchanged: 390 MHz GPU, 1976 MHz CPU, eight CPUs, `herowidgetcap=10`,
+  `herovgr=0`, `notefe_bl=1`, `glsb3=1`, 60 Hz and console.
+- Byte comparison against `payload-widgetcap-gpu390.bin`: exactly one byte
+  differs (`0x269`, the final digit of `herosb`). Payload
+  `payload-widgetcap-gpu390-herosb0.bin` SHA-256
+  `21797db18efda88b6acb7ff8e8e21a0a3bca9759937254a9092b760cb1161612`;
+  `xnu-boot-widgetcap-gpu390-herosb0.img` SHA-256
+  `9467218a9720bbfe2ff87edd4c859a80d258cd9c3665b2323e41900da11f6361`
+  (17,971,216 bytes), packed from the preserved stock checkpoint with
+  `--partition-size 41943040`.
+- Not flashed and not boot-tested. Current flashed BOOT remains
+  `xnu-boot-widgetcap-gpu390.img` SHA-256
+  `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`.
+  A BOOT write needs explicit approval and a reboot needs separate approval.
+  Fallback remains that current 390 MHz image; `boot-stock.img` is untouched.
+  Expected diagnostic effect: no `libherosb` insertion in SpringBoard, no
+  `_UIStatusBarVisualProvider_Phone` replacement and no SpringBoard frame-rate
+  cap raise. This may restore the red/fallback status bar and remove wallpaper
+  injection or 60 fps animation caps, so it is an isolation test, not a
+  proposed final runtime.
