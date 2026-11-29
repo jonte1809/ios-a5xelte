@@ -1388,3 +1388,7 @@ touched.
   `XNU MMU ON`, followed by the Apple logo. Awaiting confirmation whether the
   boot reaches Home Screen and whether the three-copy screen corruption is gone;
   this early console behavior is not by itself a rollback failure.
+- User confirmation: the rollback boot "booted normally". The approved 419 MHz
+  image is restored as the working runtime. The scaledCopy factor candidate is
+  closed as a failed experiment; no top-band conclusion should be drawn from
+  it. No further device action was taken.
