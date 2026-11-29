@@ -717,3 +717,29 @@ until the user gives separate confirmation.
 - Current flashed BOOT remains `xnu-boot-brightness-vgr0.img` SHA-256
   `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`. This
   candidate is not flashed yet; a BOOT write requires explicit approval.
+
+## 2026-11-29 — boot optimization survey: userspace findings
+
+- Userspace report was read-only; no source, USERDATA or device change was made.
+  There is no hero2lte timing proof that launchd plist parsing is the boot
+  bottleneck. The stronger evidence points to DataMigration (already bypassed
+  by the tuned root) and hero-run's LaunchServices migration, including a 60 s
+  sleep and a past ~3-minute `lsd` rebuild with SpringBoard waiting.
+- No-op cmdline cleanup candidates: `herocap=coreduetd:20` (21 chars) appears to
+  be inert here because its parser only exists in skipped `0342`; a `strings`
+  check of the current kernel found no standalone `herocap` parser.
+  `herobrightmin=64` (17 chars) and `notefe_bl=1` (12 chars) are compiled
+  defaults in `0347`. Removing all three gives 556 chars. These are cleanup
+  options, not measured speedups. `glsb3=1` and `sweettop=1` should not be
+  treated as disposable: `glsb3` supplies a CoreAnimation shadow-blur path and
+  `sweettop` drives telemetry plus the widget CPU cap.
+- Root/drop alternatives (direct `launchd.plist` replacement or the iOS 18 job
+  removal set) are not available/applicable on this iOS 16 root; a skipped
+  patch tried the former, and the latter is guarded by build prefix >=22.
+  `disabled.plist` edits are unreliable on iOS 16 because of
+  `disabled.migrated`. Any root/drop change requires a separate USERDATA write
+  approval.
+- Zero-write timing baseline: with the current BOOT, time from TWRP "Start iOS"
+  to `exec SpringBoard`, `libherosb` insertion, first stable frame and usable
+  lock screen. This remains the safest way to decide whether any cleanup is
+  worth a BOOT write. No such timed baseline has been recorded yet.
