@@ -563,3 +563,9 @@ until the user gives separate confirmation.
   and `notefe_bl=1`, and is 596 characters, under the 607-character limit.
   Not flashed yet; BOOT still contains the working 5 s charger image
   `xnu-boot-charger-fast-console.img`.
+- The user approved a BOOT write and the handset was in TWRP.
+  `xnu-boot-brightness-console.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime test has been done after this flash yet.
