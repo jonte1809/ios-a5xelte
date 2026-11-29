@@ -1309,3 +1309,8 @@ touched.
   moving, but does not artifact on a still picture. Therefore 546 MHz did not
   remove the top-band problem; it only showed no new full-screen corruption.
   This remains a user observation, not a host-verified frame analysis.
+- For the proposed no-flash screenshot discriminator, the user was advised to
+  try Power + Volume Up and then Home + Power. The user reports that neither
+  combination produced a screenshot. No screenshot artifact was captured, and
+  no host/device action was taken for this; use a second phone camera/video as
+  the no-flash fallback unless a working screenshot path is added later.
