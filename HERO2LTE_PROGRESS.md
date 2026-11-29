@@ -660,3 +660,38 @@ until the user gives separate confirmation.
   approval. Current fallback images remain
   `xnu-boot-brightness-vgr0.img` (`ba407ec5…`) and
   `xnu-boot-brightness-console.img` (`84f3b726…`).
+
+## 2026-11-29 — M1/Mongoose cores already online (current runtime proof)
+
+- The M1-core investigation found no missing bring-up patch. The real path is
+  `0218` (logical 4..7 → Mongoose MPIDR `0..3`), `0208` (GICv2 IPI), `0219`
+  (MIDR/timer diagnostics) and `0223` (sub-4 GiB trampoline), followed by
+  `SweetCPU.cpp` `processor_start()`/`CPU_ON`. Patches `0274`, `0321` and
+  `0331` only affect scheduler placement and thermal clocks; they do not power
+  cores on. `herocpu_mhz=1976` focuses on the Mongoose clock/voltage, while
+  `cpus=8` selects all eight ADT CPUs.
+- The user returned the handset to TWRP and approved a read-only log pull.
+  `python3 tools/herolte-log-pull.py adb artifacts/ios-root/boot-brightness-vgr0.txt`
+  decoded flush #59 (596,067 bytes kept). The pulled log is gitignored; its
+  SHA-256 is `74331bd86b7964e9fb48892b8766bf8647182cf36dd288b22b0c9ec949bccedd`.
+- This is a log from the current image, not an old experiment: line 256 has the
+  exact 606-char boot line ending `herobrightmin=64 notefe_bl=1 herovgr=0`;
+  line 1682 has `HEROLTE VGR0 PRESENT: herovgr=0; scaling stays on the GPU`;
+  line 112 has `AppleARMBacklight published under the display`, and lines
+  3933-3983 show live `HEROLTE BRIGHT` changes from the slider.
+- Current-runtime CPU proof from that log:
+  - `:79` `A5XELTE CPU: requested=8 selected=8 (limit=8)`;
+  - `:104-117` CPU4 `CPU_ON target=0x0`, `PSCI CPU_ON rc=0`,
+    `mpidr=0x0 came alive; SGI1 OK`, `midr=0x531f0011`;
+  - `:119-133` CPU5-7 `target=0x1/0x2/0x3`, all `came alive; SGI1 OK`, all
+    `midr=0x531f0011` (Mongoose);
+  - `:134` `8/8 CPUs initialized, SGI1 verified`;
+  - `:140-155` per-CPU timer sleeps/woke on CPU0-7;
+  - `:829` `HEROLTE CPU: Mongoose at 1976 MHz`;
+  - `:4399`/`:4402` benchmark loops on CPU4 (Mongoose) at about 1952/1948 MHz
+    versus CPU0 (A53) at about 1041/1038 MHz.
+- Conclusion: the four M1 cores are already online and running at the intended
+  clock on the current working image. No M1 patch or boot-arg change is needed.
+  An optional A/B diagnostic would replace `cpus=8` with same-length `cpus=4`
+  for an A53-only baseline, then restore the current image; it has not been
+  built or requested. No partition write was made for this log pull.
