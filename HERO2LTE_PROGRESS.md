@@ -610,3 +610,11 @@ until the user gives separate confirmation.
   it has **not** been flashed or boot-tested. Device write requires explicit
   approval. If tested, the expected kernel log line is
   `HEROLTE VGR0 PRESENT: herovgr=0; scaling stays on the GPU`.
+- The user approved the BOOT write and returned the handset to TWRP. Before the
+  write, BOOT still read back as the working brightness image SHA-256
+  `84f3b7269e2d96ff1433ec117d4adb8d65df76ab64ab17ec5e468b2f3e489f77`.
+  `xnu-boot-brightness-vgr0.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime result has been recorded after this flash yet.
