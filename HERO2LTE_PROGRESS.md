@@ -1364,3 +1364,14 @@ touched.
   `50deb55bb33a51e15d58ed2f4a021b43e7cee3db175592165d00ca3ecb14a57e`, with
   the 419 MHz BOOT `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`
   as the earlier validated fallback.
+- The user then explicitly approved a BOOT-only write. With the handset in TWRP
+  3.7.0_9-AJ, `/data` unmounted, and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`, BOOT was
+  read back first and hashed to
+  `50deb55bb33a51e15d58ed2f4a021b43e7cee3db175592165d00ca3ecb14a57e`, matching
+  the current 546 MHz runtime. Only BOOT was then written with
+  `artifacts/gpu546tick/xnu-boot-widgetcap-gpu546tick.img`; post-write readback
+  matched `c6ba6fa6ce6da2d568362b44c8988f158f63c8d6af6689337445c9a26fd89c05`.
+  Device `/tmp` files were removed. No reboot was issued; USERDATA, EFS, modem,
+  persist, RECOVERY and the bootloader were untouched. Awaiting separate reboot
+  approval before leaving TWRP.
