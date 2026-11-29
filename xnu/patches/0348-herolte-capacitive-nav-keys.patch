@@ -1,0 +1,344 @@
+--- a/bsd/dev/herolte_touchkeys.c
++++ b/bsd/dev/herolte_touchkeys.c
+@@ -0,0 +1,319 @@
++/*
++ * HERO2LTE / HEROLTE capacitive navigation keys: Abov MC96FT16xx at 0x20 on
++ * the i2c-gpio bus (GPE5-2 SDA, GPE5-3 SCL, board pull-ups, 2 us bit time).
++ * The handset's own BOOT DTB has i2c@20/abov,touchkey@20 with
++ * abov,boot-on-ldo = "true" and TOUCH_VDD_3.3V regulator-boot-on, so the
++ * controller is expected to be powered by S-Boot; this driver does not touch
++ * the PMIC. Linux abov_touchkey.c reads ABOV_BTNSTATUS (0x00): bits 1:0
++ * recent, bits 3:2 back, 2 = press, 1/3 = release.
++ *
++ * iOS has no Android back/recents buttons. The default mapping turns Back
++ * into a left-edge swipe on the existing digitizer and Recents into a double
++ * Home press. herotk=2 maps Recents to a bottom-edge swipe instead, and
++ * herotk=0 logs presses without injecting anything. herotken=0 disables the
++ * driver. None of these boot args is needed for the default.
++ */
++#if defined(ARM64_BOARD_CONFIG_HEROLTE)
++#include <sys/param.h>
++#include <sys/systm.h>
++#include <kern/clock.h>
++#include <kern/thread.h>
++#include <kern/sched_prim.h>
++#include <machine/machine_routines.h>
++#include <pexpert/pexpert.h>
++
++extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
++extern void sweet_hid_key(int key, int down);
++extern void sweet_hid_touch(int finger, int down, int x, int y);
++void herolte_touchkeys_probe(void);
++
++#define HTK_PERIC1_PA   0x14cc0000u     /* GPE5 CON +0, DAT +4, PUD +8 */
++#define HTK_SDA_PIN     2u
++#define HTK_SCL_PIN     3u
++#define HTK_I2C_ADDR    0x20u
++#define HTK_BTNSTATUS   0x00u
++
++/* A high finger id avoids the fingers normally reported by sec_ts. */
++#define HTK_FINGER      9
++
++static vm_offset_t htk_pins;
++static int htk_waitword;
++static unsigned htk_mode = 1;
++
++static uint32_t
++htk_rd(vm_offset_t base, uint32_t off)
++{
++	uint32_t v = *(volatile uint32_t *)(base + off);
++	__asm__ volatile ("dmb oshld" ::: "memory");
++	return v;
++}
++
++static void
++htk_wr(vm_offset_t base, uint32_t off, uint32_t v)
++{
++	__asm__ volatile ("dmb oshst" ::: "memory");
++	*(volatile uint32_t *)(base + off) = v;
++	__asm__ volatile ("dsb osh" ::: "memory");
++}
++
++static void
++htk_msleep(unsigned ms)
++{
++	uint64_t deadline;
++	clock_interval_to_deadline(ms, NSEC_PER_MSEC, &deadline);
++	(void)assert_wait_deadline(&htk_waitword, THREAD_UNINT, deadline);
++	thread_block(THREAD_CONTINUE_NULL);
++}
++
++/* Open-drain bit bang: low drives the pin, high releases it to the pull-up. */
++static void
++htk_line(unsigned pin, int high)
++{
++	uint32_t bit = 1u << pin;
++
++	if (high) {
++		htk_wr(htk_pins, 0, htk_rd(htk_pins, 0) & ~bit);
++	} else {
++		htk_wr(htk_pins, 4, htk_rd(htk_pins, 4) & ~bit);
++		htk_wr(htk_pins, 0, htk_rd(htk_pins, 0) | bit);
++	}
++}
++
++static int
++htk_bit(unsigned pin)
++{
++	return (int)((htk_rd(htk_pins, 4) >> pin) & 1u);
++}
++
++static void
++htk_start(void)
++{
++	htk_line(HTK_SCL_PIN, 1);
++	htk_line(HTK_SDA_PIN, 1);
++	delay(4);
++	htk_line(HTK_SDA_PIN, 0);
++	delay(4);
++	htk_line(HTK_SCL_PIN, 0);
++}
++
++static void
++htk_stop(void)
++{
++	htk_line(HTK_SCL_PIN, 0);
++	htk_line(HTK_SDA_PIN, 0);
++	delay(4);
++	htk_line(HTK_SCL_PIN, 1);
++	delay(4);
++	htk_line(HTK_SDA_PIN, 1);
++}
++
++static bool
++htk_byte_out(uint8_t byte)
++{
++	for (int i = 7; i >= 0; i--) {
++		htk_line(HTK_SDA_PIN, (byte >> i) & 1u);
++		htk_line(HTK_SCL_PIN, 1);
++		delay(2);
++		htk_line(HTK_SCL_PIN, 0);
++		delay(2);
++	}
++	htk_line(HTK_SDA_PIN, 1);
++	htk_line(HTK_SCL_PIN, 1);
++	delay(2);
++	bool ack = htk_bit(HTK_SDA_PIN) == 0;
++	htk_line(HTK_SCL_PIN, 0);
++	return ack;
++}
++
++static uint8_t
++htk_byte_in(void)
++{
++	uint8_t byte = 0;
++
++	htk_line(HTK_SDA_PIN, 1);
++	for (unsigned i = 0; i < 8; i++) {
++		htk_line(HTK_SCL_PIN, 1);
++		delay(2);
++		byte = (uint8_t)((byte << 1) | htk_bit(HTK_SDA_PIN));
++		htk_line(HTK_SCL_PIN, 0);
++		delay(2);
++	}
++	/* NACK the last byte, as Linux's one-byte i2c_msg read does. */
++	htk_line(HTK_SDA_PIN, 1);
++	htk_line(HTK_SCL_PIN, 1);
++	delay(2);
++	htk_line(HTK_SCL_PIN, 0);
++	return byte;
++}
++
++/* Two transfers: write the register, then read it (abov_tk_i2c_read()). */
++static bool
++htk_read_reg(uint8_t reg, uint8_t *value)
++{
++	htk_start();
++	bool ok = htk_byte_out(HTK_I2C_ADDR << 1) && htk_byte_out(reg);
++	htk_stop();
++	if (!ok) {
++		return false;
++	}
++	delay(5);
++	htk_start();
++	ok = htk_byte_out((HTK_I2C_ADDR << 1) | 1u);
++	if (ok) {
++		*value = htk_byte_in();
++	}
++	htk_stop();
++	return ok;
++}
++
++static void
++htk_swipe(int x0, int y0, int x1, int y1, const char *label)
++{
++	static const unsigned steps = 8;
++
++	printf("HEROLTE TK: %s swipe %d,%d -> %d,%d\n", label, x0, y0, x1, y1);
++	for (unsigned i = 0; i < steps; i++) {
++		int x = x0 + (x1 - x0) * (int)i / (int)steps;
++		int y = y0 + (y1 - y0) * (int)i / (int)steps;
++		sweet_hid_touch(HTK_FINGER, i == 0, x, y);
++		htk_msleep(18);
++	}
++	sweet_hid_touch(HTK_FINGER, 0, x1, y1);
++}
++
++static void
++htk_double_home(void)
++{
++	printf("HEROLTE TK: recents = double Home\n");
++	sweet_hid_key(3, 1);
++	htk_msleep(70);
++	sweet_hid_key(3, 0);
++	htk_msleep(120);
++	sweet_hid_key(3, 1);
++	htk_msleep(70);
++	sweet_hid_key(3, 0);
++}
++
++static void
++htk_action(unsigned key, uint8_t status)
++{
++	if (key == 0) {
++		printf("HEROLTE TK: Back press status=%#x\n", status);
++		if (htk_mode) {
++			htk_swipe(4, 1200, 900, 1200, "Back");
++		}
++		return;
++	}
++	printf("HEROLTE TK: Recents press status=%#x\n", status);
++	if (htk_mode == 0) {
++		return;
++	}
++	if (htk_mode == 2) {
++		htk_swipe(540, 2394, 540, 1150, "Recents");
++	} else {
++		htk_double_home();
++	}
++}
++
++static void
++htk_thread(__unused void *arg, __unused wait_result_t wr)
++{
++	unsigned failures = 0;
++	int menu_candidate = -1, back_candidate = -1;
++	unsigned menu_votes = 0, back_votes = 0;
++	bool menu_reported = false, back_reported = false;
++
++	/* Let the root mount and the persistent log start first. */
++	htk_msleep(1500);
++	printf("HEROLTE TK: GPE5 con=%#x dat=%#x pud=%#x (as found)\n",
++	    htk_rd(htk_pins, 0), htk_rd(htk_pins, 4), htk_rd(htk_pins, 8));
++
++	/* DTB i2c@20 on_i2c state: function 0, no pull on GPE5-2/3. */
++	htk_wr(htk_pins, 4, htk_rd(htk_pins, 4) | (1u << HTK_SDA_PIN) |
++	    (1u << HTK_SCL_PIN));
++	htk_wr(htk_pins, 8, htk_rd(htk_pins, 8) & ~0xf0u);
++	htk_wr(htk_pins, 0, htk_rd(htk_pins, 0) & ~0xf0u);
++	htk_msleep(60);
++	printf("HEROLTE TK: bit-bang ready; GPE5 con=%#x dat=%#x pud=%#x\n",
++	    htk_rd(htk_pins, 0), htk_rd(htk_pins, 4), htk_rd(htk_pins, 8));
++
++	for (;;) {
++		uint8_t status = 0;
++		if (!htk_read_reg(HTK_BTNSTATUS, &status)) {
++			if (++failures == 10 || failures % 100 == 0) {
++				printf("HEROLTE TK: no ACK at 0x%02x (failures=%u)\n",
++				    (unsigned)HTK_I2C_ADDR, failures);
++			}
++			htk_msleep(50);
++			continue;
++		}
++		if (failures) {
++			printf("HEROLTE TK: bus recovered after %u failures\n", failures);
++			failures = 0;
++		}
++
++		/* Abov: 2 = press, 1/3 = release, 0 = idle. */
++		unsigned menu = status & 3u;
++		unsigned back = (status >> 2) & 3u;
++		int menu_event = menu == 2u ? 1 : 0;
++		int back_event = back == 2u ? 1 : 0;
++
++		if (menu_event == menu_candidate) {
++			menu_votes++;
++		} else {
++			menu_candidate = menu_event;
++			menu_votes = 1;
++		}
++		if (menu_votes >= 3) {
++			if (menu_event != (int)menu_reported) {
++				menu_reported = menu_event != 0;
++				if (menu_reported) {
++					htk_action(1, status);
++				}
++			}
++			menu_votes = 3;
++		}
++
++		if (back_event == back_candidate) {
++			back_votes++;
++		} else {
++			back_candidate = back_event;
++			back_votes = 1;
++		}
++		if (back_votes >= 3) {
++			if (back_event != (int)back_reported) {
++				back_reported = back_event != 0;
++				if (back_reported) {
++					htk_action(0, status);
++				}
++			}
++			back_votes = 3;
++		}
++		htk_msleep(10);
++	}
++}
++
++void
++herolte_touchkeys_probe(void)
++{
++	int enabled = 1;
++	thread_t thread;
++
++	PE_parse_boot_argn("herotken", &enabled, sizeof(enabled));
++	if (!enabled) {
++		printf("HEROLTE TK: disabled (herotken=0)\n");
++		return;
++	}
++	(void)PE_parse_boot_argn("herotk", &htk_mode, sizeof(htk_mode));
++	printf("HEROLTE TK: mode=%u (0 log, 1 Home double-press, 2 bottom swipe)\n",
++	    htk_mode);
++	htk_pins = ml_io_map(HTK_PERIC1_PA, 0x1000);
++	if (!htk_pins) {
++		printf("HEROLTE TK: GPE5 MMIO mapping failed\n");
++		return;
++	}
++	if (kernel_thread_start(htk_thread, NULL, &thread) == KERN_SUCCESS) {
++		thread_deallocate(thread);
++	}
++}
++#endif /* ARM64_BOARD_CONFIG_HEROLTE */
+--- a/bsd/conf/files
++++ b/bsd/conf/files
+@@ -108,6 +108,7 @@
+ bsd/dev/a5xelte_emmc.c			standard
+ bsd/dev/herolte_ufs.c			standard
+ bsd/dev/herolte_touch.c			standard
++bsd/dev/herolte_touchkeys.c		standard
+ bsd/dev/herolte_battery.c		standard
+ bsd/dev/herolte_gpu.c			standard
+ bsd/dev/herolte_drop.c			standard
+--- a/iokit/bsddev/IOKitBSDInit.cpp
++++ b/iokit/bsddev/IOKitBSDInit.cpp
+@@ -778,6 +778,9 @@
+ 	/* sec_ts on the Exynos 8890 HSI2C (bsd/dev/herolte_touch.c). */
+ 	extern void herolte_touch_probe(void);
+ 	herolte_touch_probe();
++	/* Capacitive Back/Recents (bsd/dev/herolte_touchkeys.c). */
++	extern void herolte_touchkeys_probe(void);
++	herolte_touchkeys_probe();
+ 	/* Mali-T880 read-only probe (bsd/dev/herolte_gpu.c). */
+ 	extern void herolte_gpu_probe(void);
+ 	herolte_gpu_probe();

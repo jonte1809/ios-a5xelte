@@ -1488,3 +1488,31 @@ touched.
 - No rewrite was performed because BOOT already contained the requested 419 MHz
   image. Device and host temporary files were removed. No reboot was issued;
   USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+
+## 2026-11-29 — capacitive Back/Recents key source patch (host-only)
+
+- The user asked to try bringing up the back and recents buttons. Source review
+  confirmed these are ABOV MC96FT16xx capacitive keys at I2C `0x20` on the
+  bit-banged GPE5-2/3 bus, not the GPIO power/volume/home keys handled by patch
+  `0210`. Patch `0058` maps only key index 3 to `kHIDUsage_Csmr_Menu` (`0x40`);
+  there is no Back/Recents handler in the current XNU source.
+- The handset's own BOOT DTB has `i2c@20` (`i2c-gpio`, status `okay`) with
+  `touchkey@20` compatible `abov,mc96ft16xx`, `abov,boot-on-ldo = "true"`,
+  `TOUCH_VDD_3.3V`, and `abov,irq-gpio = <GPA0 0 1>`. The Linux reference reads
+  `BTNSTATUS` reg `0x00`: bits 1:0 recent, bits 3:2 back; 2 = press, 1/3 =
+  release.
+- Added `xnu/patches/0348-herolte-capacitive-nav-keys.patch`: new
+  `bsd/dev/herolte_touchkeys.c`, registered in `bsd/conf/files` and
+  `IOKitBSDInit.cpp`. It polls ABOV `BTNSTATUS` in its own thread, debounces
+  three matching samples, and uses the existing `sweet_hid_touch()` /
+  `sweet_hid_key()` APIs. It does not write the PMIC, add a HID usage, change
+  the cmdline, or create a flashable ZIP.
+- The user chose the default gesture mapping: Back = left-edge swipe, Recents =
+  double Home press. This is compiled as the default because the active cmdline
+  is 601/607 characters and cannot fit a `herotk=` boot argument. The patch
+  still parses `herotken`/`herotk` for a future build with cmdline room.
+- Local checks: `patch --dry-run -p1` applies all three files cleanly,
+  `git diff --check` passes, and a single-file replay with local clang and the
+  saved CI build tree compiles `herolte_touchkeys.c` with 0 failures. This is
+  not a full kernel build. No BOOT write, reboot or device action was performed
+  for this change.
