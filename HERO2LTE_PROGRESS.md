@@ -739,10 +739,10 @@ until the user gives separate confirmation.
   `disabled.plist` edits are unreliable on iOS 16 because of
   `disabled.migrated`. Any root/drop change requires a separate USERDATA write
   approval.
-- Zero-write timing baseline: with the current BOOT, time from TWRP "Start iOS"
+- Zero-write timing baseline: with the current BOOT, time from the TWRP reboot
   to `exec SpringBoard`, `libherosb` insertion, first stable frame and usable
   lock screen. This remains the safest way to decide whether any cleanup is
-  worth a BOOT write. No such timed baseline has been recorded yet.
+  worth a BOOT write. A first measurement is recorded at the end of this file.
 - The user approved the GPU-clock BOOT write and the handset was in TWRP. Before
   the write, BOOT read back as the working 260 MHz image SHA-256
   `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`.
@@ -782,3 +782,44 @@ until the user gives separate confirmation.
 - Do not disable `herotouch`, `herowifi`, `herodrop`, `herogpu`, `sweettop`,
   `herolog`, console, watchdog, root/security or display args as a generic
   "boot optimization"; those remove working features or only remove telemetry.
+
+## 2026-11-29 — timed boot baseline on the current 338 MHz image
+
+- The handset was connected in TWRP. BOOT was read back before the test and
+  matched `xnu-boot-brightness-gpu338-vgr0.img` SHA-256
+  `195ea5542c1d33e169a1928111ce9c5a88eb5fac3536a57effca90b9ddcd44c2`. There is
+  no "Start iOS" button in TWRP; the boot is a normal **Reboot → System** (BOOT
+  already holds XNU). The user performed that reboot and reported **about 1.6
+  minutes (~96 s) from the reboot to a usable Home Screen**. No build, source
+  change or partition write was made for this baseline.
+- After the boot the device was back in TWRP. A read-only
+  `python3 tools/herolte-log-pull.py adb artifacts/ios-root/boot-gpu338-timed.txt`
+  decoded flush #26 (736,877 bytes kept, 11,727 lines), SHA-256
+  `d1c69f5bebb95caa7a73a930c1df11d8c66ed6b45595df8499e6db80bedf4cbe`. The file
+  and its `.bin` side file are gitignored.
+- This log is from the flashed 338 MHz runtime: `:258` has the exact 605-char
+  cmdline ending `herovgr=0 herogpu_mhz=338` with no `herobrightmin`; `:793-794`
+  reports the GPU at 338 MHz; `:829` Mongoose at 1976 MHz; `:1582`
+  `HEROLTE VGR0 PRESENT: herovgr=0; scaling stays on the GPU`.
+- Boot-relative markers (the RTC is unset, so launchd's `1969-12-31 16:00:NN`
+  values are effectively seconds since the clock started): `exec launchd` at
+  `:203`; boot-args at `30.895760 s` (`:258`); `Early boot complete` at
+  `33.088518 s` (`:537`); `HEROLTE GL: SpringBoard launch 1 ... libherosb
+  inserted` at `:572`; `exec SpringBoard` at `:578`; backboardd shim at `:710`
+  and `exec backboardd` at `:715`, with its first timestamped lines at ~42 s.
+  So kernel + early launchd complete in ~33 s and roughly the other ~63 s of
+  the user's ~96 s is spent after early boot, in userspace/SpringBoard startup.
+- This shifts priority away from loader and kernel-init micro-optimization: the
+  measured headroom is mostly userspace. It agrees with the earlier userspace
+  survey (DataMigration/LaunchServices), not with launchd plist parsing.
+- Detail on the LaunchServices path: `hero-run` forks the census child
+  (`gpu/eagl/test/hero-run.c:1260-1264`), which unconditionally `sleep(60)` then
+  runs the LS migrator (`:316-320`). The current log reports
+  `LS migrator: performMigration 1, 166 s` at `:3840`. Because it is forked, it
+  is **not a hard UI gate**, but it competes for CPU during early UI (e.g.
+  `TOP 5s: SpringBoard 295% ...` at `:2029`). Removing or shortening that sleep
+  has not been tested and must not be treated as a proven speedup.
+- A late M1-core follow-up confirmed the extra `/cpus` reference in
+  `SweetPlatformExpert.cpp` only publishes CPU nubs from the ADT; it does not
+  change the earlier conclusion that all eight CPUs are already started via
+  `cpus=8` and PSCI `CPU_ON`. No change was made.
