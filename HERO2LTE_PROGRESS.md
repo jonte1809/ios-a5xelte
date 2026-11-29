@@ -1213,3 +1213,35 @@ touched.
   known to slow widget rendering but has not been shown to blank them, and the
   separate top status-bar band artifact is still unexplained. No new BOOT or
   USERDATA change was made for this observation.
+
+## 2026-11-29 — 419 MHz GPU candidate built and written to BOOT only
+
+- The user asked to raise the GPU from 390 MHz to 400 MHz. Source review of
+  `xnu/patches/0267-gpu-factory-rates-and-voltage.patch` showed the only accepted
+  rates are 338, 390, 419, 546, 600 and 650 MHz. A `herogpu_mhz=400` boot arg
+  would be rejected and leave the old/default clock. The user chose the next
+  valid step, 419 MHz, and explicitly approved a BOOT-only write.
+- Before building the candidate, the 390 MHz image was reproduced exactly from
+  kernel `d0a2910532b06e1fdfbe563ef20f4b9d3638012228715324ece30e69645ec7b1`,
+  ADT `4a64a40eb26d15ff94ec6d6bb5fcd934f1e6c6b61697cd38694da9cc1280749e`,
+  loader `6d7290bf0f8f7388c111396b3a8e5146834a4033a88aaa91b89d069ec9c90d63`
+  and preserved stock BOOT `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`.
+  Payload SHA-256 was
+  `906410899e5f0fa327587791e3a817b16069b83b7a2b85d646fc8c90d4d27d09` and BOOT
+  SHA-256 `36f07d056ccf11ebe610075dcc3f4546d9d01a849590919cefcae2334b9787fb`,
+  matching the validated runtime.
+- Built `artifacts/gpu419/xnu-boot-widgetcap-gpu419.img` with the same inputs and
+  a 601-character cmdline. Only the three clock digits changed (`390` -> `419`);
+  `herowidgetcap=10`, `herovgr=0`, `notefe_bl=1`, 60 Hz, CPU 1976 MHz and all
+  eight CPUs are unchanged. Payload SHA-256 is
+  `62d9d09087aa1d16d8c39434297e390cb442c5ad5ee4193add034b0b60f9af49`; BOOT
+  SHA-256 is `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`
+  (17,971,216 bytes).
+- With the handset in TWRP, BOOT read back as the validated 390 MHz image before
+  the write. Only `/dev/block/platform/155a0000.ufs/by-name/BOOT` was written;
+  readback matched
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched, and
+  no assistant-issued reboot was performed. Fallback remains
+  `xnu-boot-widgetcap-gpu390.img`. No runtime result at 419 MHz has been
+  observed yet.
