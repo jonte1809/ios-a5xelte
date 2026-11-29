@@ -743,3 +743,11 @@ until the user gives separate confirmation.
   to `exec SpringBoard`, `libherosb` insertion, first stable frame and usable
   lock screen. This remains the safest way to decide whether any cleanup is
   worth a BOOT write. No such timed baseline has been recorded yet.
+- The user approved the GPU-clock BOOT write and the handset was in TWRP. Before
+  the write, BOOT read back as the working 260 MHz image SHA-256
+  `ba407ec587c2af35166ce2c09dba5aaf2d42a3c84a5094299a46ae73f13fb6ed`.
+  `xnu-boot-brightness-gpu338-vgr0.img` was written only to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT`; readback SHA-256 matched
+  `195ea5542c1d33e169a1928111ce9c5a88eb5fac3536a57effca90b9ddcd44c2`.
+  USERDATA, EFS, modem, persist, RECOVERY and the bootloader were untouched.
+  No reboot/runtime result has been recorded after this flash yet.
