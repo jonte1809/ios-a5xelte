@@ -1336,6 +1336,25 @@ touched.
   characters, the stock DTBH entry is preserved, and local `SHA256SUMS` passes.
   The Samsung header's Linux cmdline remains the stock value by design; XNU
   reads its own 601-character line from the appended payload.
-- NOT flashed and NOT boot-tested. No BOOT write, reboot, USERDATA write,
-  flashable ZIP, or device action was performed. Any future test still requires
-  a separate explicit BOOT-write approval and a separate reboot approval.
+- NOT boot-tested at the time of packing. At that point no BOOT write, reboot,
+  USERDATA write, flashable ZIP, or device action had been performed.
+
+## 2026-11-29 — scaledCopy candidate written to BOOT only (no reboot)
+
+- The user explicitly approved a BOOT-only write after being told that a reboot
+  would require a separate approval. The handset was in TWRP 3.7.0_9-AJ
+  (`adb get-state: recovery`), `/data` was not mounted, and BOOT resolved to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`.
+- Before the write, BOOT was read back in full and its first 17,971,216 bytes
+  hashed to `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`,
+  matching the currently running approved 419 MHz image. This confirmed the
+  handset had not drifted from the expected baseline.
+- Only `/dev/block/platform/155a0000.ufs/by-name/BOOT` was written with
+  `artifacts/scaledcopy/xnu-boot-scaledcopy-gpu419.img`; the post-write exact
+  readback hash is
+  `711cd6d63e6fc8328b6dd68a371f54d79ccfa1d74265b195be23196b77793e52`.
+  Temporary files under `/tmp` on the device were removed. No reboot was
+  issued; USERDATA, EFS, modem, persist, RECOVERY and the bootloader were not
+  written. No flashable ZIP was created.
+- Runtime validation is still pending. Fallbacks remain the approved 419 MHz
+  image `xnu-boot-widgetcap-gpu419.img` and the validated 390 MHz image.
