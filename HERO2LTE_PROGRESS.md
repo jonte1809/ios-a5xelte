@@ -1554,3 +1554,26 @@ touched.
   flashable ZIP was performed. Rollback remains the active validated 419 MHz
   BOOT `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`.
   Testing still needs separate explicit BOOT-write and reboot approvals.
+
+## 2026-11-30 — touchkey BOOT written, no reboot
+
+- The user gave explicit BOOT-only approval. At 2026-11-30T14:50:00Z, the
+  handset was in TWRP 3.7.0_9-AJ with `/data` unmounted and BOOT resolving to
+  `/dev/block/platform/155a0000.ufs/by-name/BOOT -> /dev/block/sda5`. BOOT was
+  read back first; its first 17,971,216 bytes hashed to
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`, matching
+  the active validated 419 MHz runtime.
+- Only BOOT was written with
+  `artifacts/touchkeys/xnu-boot-touchkeys-419.img`
+  (17,987,600 bytes, SHA-256
+  `a4c5d8ea99e1097e136a54acf49d1523debb13005a12d61ddd86509223c22c5e`). `dd`
+  reported 17+1 records and `sync` was issued. Post-write readback hashed to
+  the candidate SHA-256 and `cmp` confirmed a byte-for-byte match. Device and
+  host temporary copies were removed.
+- No reboot was issued. USERDATA, EFS, modem, persist, RECOVERY and the
+  bootloader were untouched, and no flashable ZIP was created. There is no
+  runtime evidence yet for Back/Recents; no button behavior is claimed.
+- Rollback remains the previous validated 419 MHz BOOT
+  `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`, available
+  as `artifacts/gpu419/xnu-boot-widgetcap-gpu419.img`; restoring it would need
+  separate explicit approval. Awaiting separate reboot approval.
