@@ -1577,3 +1577,10 @@ touched.
   `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`, available
   as `artifacts/gpu419/xnu-boot-widgetcap-gpu419.img`; restoring it would need
   separate explicit approval. Awaiting separate reboot approval.
+
+## 2026-11-30 — separate reboot approval for touchkey test
+
+- The user gave a separate explicit reboot approval. At 2026-11-30T14:50:35Z,
+  with the handset still reporting `recovery`, only `adb reboot` was issued.
+  No further write was made. Runtime behavior of Back/Recents is not yet known;
+  no button claim is made until the user reports it.
