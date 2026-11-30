@@ -1641,3 +1641,26 @@ touched.
 - Both friend-setup prompts were updated on `hero2lte-current` to clone that
   branch while preserving the old `hero2lte-ios18` branch. The published
   diagnostic release tag still points to `2fc1f9c` and is unaffected.
+
+## 2026-11-30 — warm-reboot touch-power fix candidate (host-only)
+
+- The user reported that touch works when iOS is booted from TWRP, but a warm
+  reboot from iOS leaves the touch panel without power. No log from the failed
+  warm boot was supplied, so this diagnosis comes from the built kernel source
+  in `artifacts/touchkeys-buildtree/buildtree.tgz`, not from a captured
+  failure log.
+- In the final `bsd/dev/herolte_touch.c`, `apm_start()` runs the APM
+  reset-release only when `APM_OPTION` bit 15 is clear. A warm iOS reboot can
+  leave that bit set and/or stale mailbox IRQ words, which would make the first
+  PMIC mailbox message wait on an already-asserted IRQ; then `LDO32`/`LDO33`
+  are never re-enabled and the panel has no supply. The same function also
+  skipped the LDO writes when the enable bits were already set, even if a warm
+  reboot left the registers marked on but the rails not actually powered.
+- Added host-only patch `xnu/patches/0349-herolte-apm-always-reset.patch`. It
+  always logs and redoes the APM reset-release (clear TX/RX IRQ words, set
+  ENABLE_APM) and always re-asserts the LDO32/LDO33 enable writes. It does not
+  change the cmdline, ADT, loader, display, GPU rates, or any protected
+  partition. The patch dry-applies cleanly to the touchkey build tree.
+- No build, BOOT write, reboot or device write has been performed for this
+  candidate. Runtime behavior is unverified; this is not a release and no
+  claim is made that the warm-reboot issue is fixed.

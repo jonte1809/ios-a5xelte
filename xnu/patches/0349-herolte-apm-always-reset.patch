@@ -1,0 +1,57 @@
+diff --git a/bsd/dev/herolte_touch.c b/bsd/dev/herolte_touch.c
+--- a/bsd/dev/herolte_touch.c
++++ b/bsd/dev/herolte_touch.c
+@@ -393,18 +393,26 @@
+ 		printf("HEROLTE APM: mapping failed\n");
+ 		return false;
+ 	}
++	uint32_t cfg = ht_rd(apm_pmu, APM_CONFIG);
++	uint32_t status = ht_rd(apm_pmu, APM_STATUS);
+ 	uint32_t opt = ht_rd(apm_pmu, APM_OPTION);
+-	if (!(opt & (1u << 15))) {
+-		printf("HEROLTE APM: releasing the M3 in 11 s (config=%#x option=%#x)\n",
+-		    ht_rd(apm_pmu, APM_CONFIG), opt);
+-		ht_checkpoint();
+-		/* exynos8890_apm_power_up() then exynos8890_apm_reset_release(). */
+-		ht_wr(apm_pmu, APM_CONFIG, (ht_rd(apm_pmu, APM_CONFIG) & ~1u) | 1u);
+-		ht_wr(apm_mbox, MBOX_TX_IRQ0, 0);
+-		ht_wr(apm_mbox, MBOX_RX_IRQ0, 0);
+-		ht_wr(apm_pmu, APM_OPTION, ht_rd(apm_pmu, APM_OPTION) | (1u << 15));
+-		ht_msleep(100);
+-	}
++	/*
++	 * A warm reboot out of iOS can leave ENABLE_APM set and stale mailbox
++	 * IRQ words. The old code released the M3 only when the bit was clear,
++	 * so the first PMIC message waited on an already-asserted IRQ and the
++	 * LDO32/LDO33 rails stayed off. Always redo the reset-release: it is
++	 * harmless when the firmware was already held and clears the mailbox
++	 * before our first message.
++	 */
++	printf("HEROLTE APM: reset-release in 11 s (config=%#x status=%#x option=%#x)\n",
++	    cfg, status, opt);
++	ht_checkpoint();
++	/* exynos8890_apm_power_up() then exynos8890_apm_reset_release(). */
++	ht_wr(apm_pmu, APM_CONFIG, (cfg & ~1u) | 1u);
++	ht_wr(apm_mbox, MBOX_TX_IRQ0, 0);
++	ht_wr(apm_mbox, MBOX_RX_IRQ0, 0);
++	ht_wr(apm_pmu, APM_OPTION, opt | (1u << 15));
++	ht_msleep(100);
+ 	printf("HEROLTE APM: running: config=%#x status=%#x option=%#x\n",
+ 	    ht_rd(apm_pmu, APM_CONFIG), ht_rd(apm_pmu, APM_STATUS), ht_rd(apm_pmu, APM_OPTION));
+ 	return true;
+@@ -525,12 +533,13 @@
+ 	}
+ 	printf("HEROLTE APM: enabling LDO32/LDO33 in 11 s\n");
+ 	ht_checkpoint();
+-	if (!(l32 & S2MPS16_ENABLE) && !apm_pmic_write(S2MPS16_L32CTRL, l32 | S2MPS16_ENABLE)) {
++	/* Re-assert even if a warm reboot left the enable bits set. */
++	if (!apm_pmic_write(S2MPS16_L32CTRL, l32 | S2MPS16_ENABLE)) {
+ 		printf("HEROLTE APM: LDO32 enable failed\n");
+ 		return false;
+ 	}
+ 	delay(1000);
+-	if (!(l33 & S2MPS16_ENABLE) && !apm_pmic_write(S2MPS16_L33CTRL, l33 | S2MPS16_ENABLE)) {
++	if (!apm_pmic_write(S2MPS16_L33CTRL, l33 | S2MPS16_ENABLE)) {
+ 		printf("HEROLTE APM: LDO33 enable failed\n");
+ 		return false;
+ 	}
