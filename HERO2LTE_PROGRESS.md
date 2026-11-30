@@ -1619,4 +1619,13 @@ touched.
   asset `0348-herolte-capacitive-nav-keys.patch` (SHA-256 `baba3ff1…`). A
   `SHA256SUMS.txt` asset contains both hashes. No USERDATA image, root image,
   Wi-Fi firmware, credentials, EFS, modem, persist or private boot backup is
-  included. Release creation is the next step.
+  included.
+- Published the prerelease at 2026-11-30T15:07:09Z, targeting commit
+  `64589b3991b7004302cdad37d7ded32e4e660589`:
+  `https://github.com/jonte1809/ios-a5xelte/releases/tag/hero2lte-touchkeys-diagnostic-1`.
+  It contains only `xnu-boot-touchkeys-419.img`,
+  `0348-herolte-capacitive-nav-keys.patch`, `SHA256SUMS.txt`, and GitHub's
+  generated source archive. A fresh download of all three assets passed
+  `sha256sum -c SHA256SUMS.txt`. The release notes explicitly say the touchkey
+  image is experimental and not working, and require the friend's own backups,
+  root image and Wi-Fi inputs.
