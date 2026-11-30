@@ -1629,3 +1629,15 @@ touched.
   `sha256sum -c SHA256SUMS.txt`. The release notes explicitly say the touchkey
   image is experimental and not working, and require the friend's own backups,
   root image and Wi-Fi inputs.
+
+## 2026-11-30 — hero2lte-current branch created
+
+- The user asked to work on a `hero2lte` branch without deleting the iOS 18
+  branch. At 2026-11-30T15:15:37Z, a new local and remote branch
+  `hero2lte-current` was created from the current tip `2fc1f9c`.
+- No branch was deleted or rewritten. `hero2lte` remains at `4ef7520`,
+  `hero2lte-ios18` remains at `2fc1f9c`, `herolte-ios18` remains at `5f3c6f2`,
+  and the private root repo still has `ios18-root-build`.
+- Both friend-setup prompts were updated on `hero2lte-current` to clone that
+  branch while preserving the old `hero2lte-ios18` branch. The published
+  diagnostic release tag still points to `2fc1f9c` and is unaffected.

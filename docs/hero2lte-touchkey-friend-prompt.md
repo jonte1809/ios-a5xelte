@@ -12,9 +12,9 @@ the setup must stop; the publisher's USERDATA/root image cannot be copied.
 Set up the validated iOS 16 / XNU 8796 port on my Galaxy S7 Edge from the publisher's public repository, then test the experimental capacitive Back/Recents diagnostic kernel.
 
 Repository:
-  git clone --branch hero2lte-ios18 --single-branch https://github.com/jonte1809/ios-a5xelte.git
+  git clone --branch hero2lte-current --single-branch https://github.com/jonte1809/ios-a5xelte.git
 
-The branch name says ios18, but the active validated setup is iOS 16 / XNU 8796. iOS 18 work is stopped. Do not switch branches or create a flashable ZIP.
+The old `hero2lte-ios18` branch is preserved, but the active validated setup here is iOS 16 / XNU 8796. iOS 18 work is stopped. Do not switch branches or create a flashable ZIP.
 
 First read AGENTS.md, HERO2LTE_PROGRESS.md, docs/hero2lte-howto.md, docs/hero2lte-bringup.md, docs/hero2lte-friend-setup-prompt.md, and docs/hero2lte-touchkey-friend-prompt.md. Run `git diff --check`. You may also run `python3 tools/validate-repo.py`, but on this branch it is known to report pre-existing iOS 18 patch-number gaps at 0106/0112/0115/0129; report them, do not renumber patches. Do not push to GitHub unless I explicitly ask.
 
