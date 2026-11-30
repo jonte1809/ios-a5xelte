@@ -1516,3 +1516,41 @@ touched.
   saved CI build tree compiles `herolte_touchkeys.c` with 0 failures. This is
   not a full kernel build. No BOOT write, reboot or device action was performed
   for this change.
+
+## 2026-11-30 — touchkey kernel built and BOOT candidate packed (host-only)
+
+- CI run `46306322872` completed successfully in 13m35s
+  (2026-11-29T20:24:24Z..20:37:59Z):
+  `https://github.com/jonte1809/ios-a5xelte/actions/runs/46306322872`. It was an
+  explicit `workflow_dispatch` with `macos_version=13.5`, `kernel_config=DEVELOPMENT`,
+  `machine_config=HEROLTE`, `keep_going=true` and `runner=macos-15-intel`. The
+  automatic push run `46306316744` was cancelled by the branch concurrency
+  group. No device action was taken.
+- The build log shows `0348-herolte-capacitive-nav-keys.patch` being applied and
+  `herolte_touchkeys.o` compiling and linking. The only new compiler warnings
+  are C99 declaration-after-statement and missing `__attribute__((noreturn))`;
+  there were no touchkey errors. Kernel SHA-256 is
+  `5fd5dbaa31211687fba19d9b628a537b1705394667c51a90965b3ab5c116f6f5`
+  (17,411,024 B), and the artifact's `SHA256SUMS` verifies.
+- The build log also skipped `0059-sweet-iphone-identity.patch` as corrupt at
+  line 17. That is unrelated to this touchkey trial: this kernel does **not**
+  include the HEROLTE identity source fix and must not be credited with any
+  identity change. The touchkey patch applied independently.
+- Packed a host-only BOOT candidate from unchanged validated inputs: stock BOOT
+  `2b56e0b00098dd60b341cced6649c771e306abe67cbcdcc9361831178fffcfc3`, ADT
+  `4a64a40eb26d15ff94ec6d6bb5fcd934f1e6c6b61697cd38694da9cc1280749e`, loader
+  `6d7290bf0f8f7388c111396b3a8e5146834a4033a88aaa91b89d069ec9c90d63`, and the
+  exact 601-character cmdline from the validated 419 MHz BOOT (byte-identical,
+  including `herogpu_mhz=419`, `herovgr=0`, `herosb=1`, `glsb3=1`, 60 Hz).
+- Payload SHA-256 is
+  `992e07c060e08170810a140d13912bd808629da213cd3a28409b1077d74391bb`
+  (16,835,136 B); BOOT SHA-256 is
+  `a4c5d8ea99e1097e136a54acf49d1523debb13005a12d61ddd86509223c22c5e`
+  (17,987,600 B). The image grew by exactly one 16,384-byte page versus the
+  validated 419 MHz candidate. DTBH/DTB is byte-identical to the stock BOOT,
+  the cmdline is byte-identical, and the new kernel contains `HEROLTE TK:`
+  strings while the old validated kernel has none.
+- NOT flashed and NOT boot-tested. No BOOT write, reboot, USERDATA write or
+  flashable ZIP was performed. Rollback remains the active validated 419 MHz
+  BOOT `c995d3dc5c60d27f926d005794ab2c24d65ef3485099217d4324be93d3240be9`.
+  Testing still needs separate explicit BOOT-write and reboot approvals.
