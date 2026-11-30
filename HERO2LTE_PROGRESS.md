@@ -1683,3 +1683,18 @@ touched.
   No kernel was produced, no payload or BOOT image was packed for 0349, and no
   device was touched. The fix remains source-only and blocked on a working
   macOS build runner / billing.
+
+## 2026-11-30 — friend prompt published as a release
+
+- Published the current prompt as prerelease `hero2lte-friend-prompt-1`,
+  targeting `26e5f38dfc1f0b509c0e04fe80a0507ef4abda39`:
+  `https://github.com/jonte1809/ios-a5xelte/releases/tag/hero2lte-friend-prompt-1`.
+- Assets are documentation only: `hero2lte-touchkey-friend-prompt.md`
+  (SHA-256 `a56d6761…`), `hero2lte-friend-setup-prompt.md`
+  (SHA-256 `b475bda0…`) and `friend-prompt-SHA256SUMS.txt`. No kernel, BOOT,
+  payload, USERDATA, root image, Wi-Fi firmware, credentials, EFS, modem,
+  persist, private boot backup or flashable ZIP is included.
+- The release notes repeat that the touchkey BOOT is experimental/non-working,
+  that patch 0349 is source-only and unbuilt because Actions is billing-blocked,
+  and that the friend must supply their own private root/Wi-Fi/backup inputs.
+  A fresh download of all assets passed `sha256sum -c`.
