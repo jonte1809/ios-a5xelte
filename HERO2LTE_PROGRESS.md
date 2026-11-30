@@ -1582,5 +1582,35 @@ touched.
 
 - The user gave a separate explicit reboot approval. At 2026-11-30T14:50:35Z,
   with the handset still reporting `recovery`, only `adb reboot` was issued.
-  No further write was made. Runtime behavior of Back/Recents is not yet known;
-  no button claim is made until the user reports it.
+  No further write was made. Runtime behavior of Back/Recents was not yet known
+  at that point; no button claim was made until the user reported it.
+
+## 2026-11-30 — touchkey runtime failure diagnosed from console log
+
+- User runtime report: neither Back nor Recents produced any visible response.
+- The handset was back in TWRP 3.7.0_9-AJ with `/data` unmounted. A read-only
+  console-log pull with `tools/herolte-log-pull.py adb` produced flush #21,
+  637,438 bytes kept, in a gitignored host file. The raw log may contain Wi-Fi
+  network names and was not published.
+- The log confirms the new driver thread starts:
+  `HEROLTE TK: mode=1`, `GPE5 con=0x100000 dat=0xdf pud=0xf7ff (as found)`,
+  then `GPE5 con=0x100000 dat=0xdf pud=0xf70f` after the bit-bang setup. The
+  main `sec_ts` touchscreen continued to report normal moves and releases with
+  `i2c_retries=0 lost_reads=0`.
+- However every ABOV probe failed: `HEROLTE TK: no ACK at 0x20` repeated from
+  failure 10 through 4100+ (42 logged lines), and there was no `bus recovered`
+  line. Therefore the controller at I2C `0x20` never acknowledged on the
+  GPE5-2/3 bit-banged bus; no Back/Recents HID action was injected. This
+  explains the user's observation and means the current image must be labelled
+  experimental/non-working, not a feature release.
+- The user asked for a USERDATA `.img` to share and then to make one for their
+  own device. A private local backup was offered, but the first stream attempt
+  found no device and wrote only a 13-byte empty output, which was deleted. No
+  USERDATA image was created, copied, published or written back. PUBLISHING OR
+  EXPORTING USERDATA remains refused: it contains Apple-derived root data,
+  Wi-Fi credentials and private user data.
+- Added `docs/hero2lte-touchkey-friend-prompt.md`: a self-contained prompt for
+  another chat that uses the public repo and, if explicitly supplied, the
+  public diagnostic BOOT asset. It states that the touchkey image is
+  experimental/non-working, requires the friend's own root/Wi-Fi/backup inputs,
+  and forbids copying USERDATA or publishing private artifacts.
