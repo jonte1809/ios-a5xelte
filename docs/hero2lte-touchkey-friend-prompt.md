@@ -51,16 +51,20 @@ Cmdline — keep it at or below 607 characters because `tools/mkpayload.py` trun
 
 heroaudio=3 heroquantum=500 debug=0xc keepsyms=1 -noprogress rd=ufsroot0 ufsroot=USERDATA ufsrw=1 rootrw=1 cs_enforcement_disable=1 unentitled_ios_sim_launch=1 ignition_level=1 launchd_unsecure_cache=1 wdt=-1 -wdt_no_pmu wdt_test=no_user_checkin a5fb_keep_on=1 a5fb_perf=1 a5fb_hz=60 sweetfb_native=1 sweetfb_scale=1 sweetfb_lw=750 sweetfb_lh=1334 sweetfb_gpu=1 cpus=8 herogl=1 sweettop=1 vm_compression_limit=98304 vm_compressor=2 heronoexec=vmd,searchd,ReportCrash,aggregated,analyticsd,cloudd,homed,driverkitd glsb3=1 herocpu_mhz=1976 herosb=1 herowidgetcap=10 notefe_bl=1 herovgr=0 herogpu_mhz=419
 
-Prebuilt-image path (only if I provide a public release asset URL):
-- Diagnostic touchkey BOOT: `xnu-boot-touchkeys-419.img`
+Public prebuilt-image release:
+- Tag: `hero2lte-touchkeys-diagnostic-1`
+- Release URL: `https://github.com/jonte1809/ios-a5xelte/releases/tag/hero2lte-touchkeys-diagnostic-1`
+- Diagnostic touchkey BOOT asset URL: `https://github.com/jonte1809/ios-a5xelte/releases/download/hero2lte-touchkeys-diagnostic-1/xnu-boot-touchkeys-419.img`
 - Expected SHA-256: `a4c5d8ea99e1097e136a54acf49d1523debb13005a12d61ddd86509223c22c5e`
+- Patch asset URL: `https://github.com/jonte1809/ios-a5xelte/releases/download/hero2lte-touchkeys-diagnostic-1/0348-herolte-capacitive-nav-keys.patch`
+- Patch SHA-256: `baba3ff172cdda632a3c19af5b2cd4e6c584b53392ed064ee2b20c909cf2fd25`
 - This image is experimental and KNOWN NOT TO MAKE BACK/RECENTS WORK. It is built for the publisher's SM-G935F configuration; use it only on my exact SM-G935F, and only if I can restore my own stock BOOT.
 
 Workflow:
 1. Read the docs, validate the repo, and summarize what will be done before touching the phone.
 2. With my phone in TWRP, run the read-only inventory and verify model and partition links. Have me make/offload EFS + BOOT backups.
 3. Ask me for my own private iOS root image, Wi-Fi firmware from my VENDOR partition, and my own Wi-Fi network file. If any are missing, stop. Never obtain them from the publisher.
-4. If I supplied a public diagnostic BOOT asset URL, download only that asset and verify SHA-256 `a4c5d8ea99e1097e136a54acf49d1523debb13005a12d61ddd86509223c22c5e`. If no such asset is available, tell me the publisher must publish it first; do not try to build locally or use GitHub Actions unless I explicitly approve that change.
+4. Download only the diagnostic BOOT asset from the release URL above and verify SHA-256 `a4c5d8ea99e1097e136a54acf49d1523debb13005a12d61ddd86509223c22c5e`. Do not try to build locally or use GitHub Actions unless I explicitly approve that change. If the asset is unavailable, stop and tell me.
 5. Ask separately before the destructive USERDATA root/drop write. Use only my own supplied root image and Wi-Fi files. Never commit or publish them.
 6. Ask separately before the BOOT write. Show the exact image path, size, SHA-256, target partition and readback plan. Write only BOOT and verify byte-for-byte. Do not reboot in the same step.
 7. Ask separately before any reboot. Start iOS from TWRP, not by a warm reboot inside iOS.

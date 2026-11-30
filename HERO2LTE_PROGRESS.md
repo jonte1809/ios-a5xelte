@@ -1610,7 +1610,13 @@ touched.
   EXPORTING USERDATA remains refused: it contains Apple-derived root data,
   Wi-Fi credentials and private user data.
 - Added `docs/hero2lte-touchkey-friend-prompt.md`: a self-contained prompt for
-  another chat that uses the public repo and, if explicitly supplied, the
-  public diagnostic BOOT asset. It states that the touchkey image is
-  experimental/non-working, requires the friend's own root/Wi-Fi/backup inputs,
-  and forbids copying USERDATA or publishing private artifacts.
+  another chat that uses the public repo and the public diagnostic BOOT asset.
+  It states that the touchkey image is experimental/non-working, requires the
+  friend's own root/Wi-Fi/backup inputs, and forbids copying USERDATA or
+  publishing private artifacts.
+- Prepared the public diagnostic release `hero2lte-touchkeys-diagnostic-1` with
+  the BOOT asset `xnu-boot-touchkeys-419.img` (SHA-256 `a4c5d8ea…`) and patch
+  asset `0348-herolte-capacitive-nav-keys.patch` (SHA-256 `baba3ff1…`). A
+  `SHA256SUMS.txt` asset contains both hashes. No USERDATA image, root image,
+  Wi-Fi firmware, credentials, EFS, modem, persist or private boot backup is
+  included. Release creation is the next step.
