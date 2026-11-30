@@ -1664,3 +1664,22 @@ touched.
 - No build, BOOT write, reboot or device write has been performed for this
   candidate. Runtime behavior is unverified; this is not a release and no
   claim is made that the warm-reboot issue is fixed.
+- Before trying to build, the existing touchkey pipeline was reproduced on the
+  host: `mkpayload.py` with the validated 601-character cmdline and
+  `artifacts/gpu546/hero2lte-3g.adt` reproduced payload
+  `992e07c060e08170810a140d13912bd808629da213cd3a28409b1077d74391bb`, and
+  `herolte-pack-boot.py` reproduced BOOT
+  `a4c5d8ea99e1097e136a54acf49d1523debb13005a12d61ddd86509223c22c5e`.
+  Patch SHA-256: `6cdf3011efc11d514811e5fd8ce343a0f23cdef99361e02201dbb82a420e41a2`.
+- At 2026-11-30T15:19:51Z, a public-repo `workflow_dispatch` was attempted and
+  rejected with HTTP 422, `Actions has been disabled for this repository`.
+  The private build repo was then used only as a build host: patches 0346-0349
+  were copied to a private branch `hero2lte-apm-reset-build` at `a3f307c`, and
+  run `https://github.com/jonte1809/ios-a5xelte-root/actions/runs/46449392559`
+  was dispatched with `macos_version=13.5` and `MACHINE_CONFIG=HEROLTE`.
+- The build did not start. Its check annotation says: “The job was not started
+  because recent account payments have failed or your spending limit needs to
+  be increased. Please check the 'Billing & plans' section in your settings”.
+  No kernel was produced, no payload or BOOT image was packed for 0349, and no
+  device was touched. The fix remains source-only and blocked on a working
+  macOS build runner / billing.
